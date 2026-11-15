@@ -21,6 +21,7 @@ Suggests:
     mapview,
     openxlsx,
     raster,
+    tidyterra,
     viridisLite,
     writexl
 Config/roxygen2/version: 8.1.0

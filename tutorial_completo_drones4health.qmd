@@ -1,0 +1,400 @@
+---
+title: "Tutorial Práctico y Completo: drones4health"
+subtitle: "Guía todo-en-uno para ejecutar los Casos de Uso 1 a 4 y Visualizador Swipe"
+author: "drones4health Team"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-title: "Contenido del Tutorial"
+    theme: cosmo
+    code-fold: show
+    code-tools: true
+    code-copy: true
+    df-print: paged
+    self-contained: true
+execute:
+  eval: false
+  warning: false
+  message: false
+---
+
+::: {.callout-note}
+### Sobre este documento
+Este archivo Quarto (`.qmd`) está diseñado para ejecutarse **de principio a fin sin tener que alternar entre la documentación web y R**. Incluye la preparación automática de carpetas, instalación de paquetes requeridos, resolución de rutas para ortomosaicos y la ejecución de los 4 casos de uso principales más el comparador interactivo (*Swipe Slider*).
+:::
+
+---
+
+## 0. Instalación y Preparación del Entorno
+
+### 0.1 Instalación de Paquetes Requeridos
+
+Ejecute este bloque una sola vez si está configurando su máquina por primera vez:
+
+```{r}
+#| label: instalacion-paquetes
+
+# 1. Instalar gestor remotes si no está presente
+if (!requireNamespace("remotes", quietly = TRUE)) {
+  install.packages("remotes")
+}
+
+# 2. Paquetes CRAN necesarios para análisis espacial, tablas y visualizaciones
+paquetes_cran <- c(
+  "terra",
+  "sf",
+  "ggplot2",
+  "tidyterra",      # Requerido para renderizado estático raster en ggplot2
+  "readxl",
+  "writexl",
+  "openxlsx",
+  "mapview",
+  "leaflet",
+  "leaflet.extras2",
+  "leafsync",
+  "viridisLite"
+)
+
+paquetes_faltantes <- paquetes_cran[!vapply(paquetes_cran, requireNamespace, logical(1), quietly = TRUE)]
+if (length(paquetes_faltantes) > 0) {
+  message("Instalando dependencias faltantes de CRAN: ", paste(paquetes_faltantes, collapse = ", "))
+  install.packages(paquetes_faltantes)
+}
+
+# 3. Instalar drones4health desde GitHub
+remotes::install_github("JosueFlorian17/drones4health-version-control", ref = "main", force = FALSE)
+```
+
+### 0.2 Carga de Librerías
+
+```{r}
+#| label: librerias
+library(drones4health)
+library(terra)
+library(sf)
+library(ggplot2)
+library(tidyterra)
+library(readxl)
+library(mapview)
+```
+
+### 0.3 Estructura de Directorios y Detección de Ortomosaicos
+
+Este bloque crea las carpetas del proyecto (`img/` y `salidas/`). Si sus archivos `.tif` o el archivo de casas están en su carpeta **Descargas (Downloads)**, el script los detecta y copia automáticamente a `img/`:
+
+```{r}
+#| label: deteccion-ortomosaicos
+
+# Crear carpetas estándar del proyecto
+dir.create("img", showWarnings = FALSE)
+dir.create("salidas", showWarnings = FALSE)
+
+# Detectar carpeta de Descargas del sistema (Windows / Mac / Linux)
+ruta_downloads <- file.path(path.expand("~"), "Downloads")
+
+# Archivos de ortomosaico requeridos
+archivos_buscados <- c("Ohuay_D.tif", "Ohuay_NIR.tif", "Ohuay_R.tif", "Ohuay_G.tif")
+
+# Si no están en img/, copiarlos desde Downloads
+for (f in archivos_buscados) {
+  destino <- file.path("img", f)
+  origen_down <- file.path(ruta_downloads, f)
+  if (!file.exists(destino) && file.exists(origen_down)) {
+    message("Copiando ", f, " desde Downloads a img/...")
+    file.copy(origen_down, destino, overwrite = TRUE)
+  }
+}
+
+# Copiar coordenadas de casas si existen en Downloads
+if (!file.exists("nuevas_casas_localizadas.xlsx")) {
+  origen_casas <- file.path(ruta_downloads, "nuevas_casas_localizadas.xlsx")
+  if (file.exists(origen_casas)) {
+    file.copy(origen_casas, "nuevas_casas_localizadas.xlsx", overwrite = TRUE)
+  }
+}
+
+# Definir variables de rutas a los canales
+path_rgb <- "img/Ohuay_D.tif"    # Ortomosaico RGB / Elevación
+path_nir <- "img/Ohuay_NIR.tif"  # Banda Infrarrojo Cercano (NIR)
+path_r   <- "img/Ohuay_R.tif"    # Banda Roja (Red)
+path_g   <- "img/Ohuay_G.tif"    # Banda Verde (Green)
+houses_file <- "nuevas_casas_localizadas.xlsx"
+
+# Verificación de insumos
+cat("Verificación de archivos esenciales:\n")
+cat(" - RGB / Ortomosaico :", ifelse(file.exists(path_rgb), "✓ ENCONTRADO", "✗ NO ENCONTRADO"), "\n")
+cat(" - Banda NIR         :", ifelse(file.exists(path_nir), "✓ ENCONTRADO", "✗ NO ENCONTRADO"), "\n")
+cat(" - Banda Red         :", ifelse(file.exists(path_r), "✓ ENCONTRADO", "✗ NO ENCONTRADO"), "\n")
+cat(" - Banda Green       :", ifelse(file.exists(path_g), "✓ ENCONTRADO", "✗ NO ENCONTRADO"), "\n")
+cat(" - Excel de Casas    :", ifelse(file.exists(houses_file), "✓ ENCONTRADO", "✗ NO ENCONTRADO"), "\n")
+```
+
+---
+
+## 1. Caso 1: Ingesta de Ortomosaico y Cálculo de Métricas
+
+**Objetivo:** Calcular los índices biofísicos base **NDVI** (Vigor de Vegetación) y **NDWI** (Presencia de Cuerpos de Agua), generar visualizaciones estáticas e interactivas y exportar el informe ejecutivo multi-momento a Excel.
+
+```{r}
+#| label: caso-1-metricas
+
+# 1. Cálculo de índices espectrales
+r_ndvi <- d4h_ndvi(nir = path_nir, red = path_r)
+r_ndwi <- d4h_ndwi(green = path_g, nir = path_nir)
+
+# 2. Visualización estática cartográfica (ggplot2 + tidyterra)
+p_ndvi <- d4h_plot(
+  x           = r_ndvi,
+  interactive = FALSE,
+  palette     = "viridis",
+  title       = "Densidad de Copa y Vigor Vegetal (NDVI)",
+  limits      = c(-0.1, 0.9)
+)
+print(p_ndvi)
+
+# 3. Visualización interactiva web (mapview)
+m_ndvi <- d4h_plot(
+  x           = r_ndvi,
+  interactive = TRUE,
+  palette     = "viridis",
+  title       = "NDVI Interactivo"
+)
+m_ndvi
+
+# 4. Generación y exportación de resumen ejecutivo a Excel
+exec_summary_case01 <- d4h_executive_summary(
+  raster_in   = list(r_ndvi, r_ndwi),
+  by          = "general",
+  out_xlsx    = "salidas/Executive_Summary_Caso01_Metricas.xlsx",
+  sample_size = 1000000,
+  digits      = 3
+)
+
+print(exec_summary_case01)
+```
+
+---
+
+## 2. Caso 2: Cuadrículas de Vigilancia y Estadísticas Zonales
+
+**Objetivo:** Particionar el área de vuelo del dron en una malla hexagonal operativa (50 m), extraer estadísticas zonales por celda y clasificar la prioridad de vigilancia.
+
+```{r}
+#| label: caso-2-cuadriculas
+
+# 1. Generar cuadrícula hexagonal operativa de 50 metros
+grid_hex <- d4h_hex_grid(aoi = r_ndvi, cell_size = 50)
+head(grid_hex)
+
+# 2. Resumen ejecutivo zonal por cuadrícula (calcula momentos, proporciones y prioridades)
+grid_exec_summary <- d4h_executive_summary(
+  raster_in   = r_ndvi,
+  by          = "grid",
+  cell_size   = 50,
+  square      = FALSE,
+  out_xlsx    = "salidas/Executive_Summary_Caso02_Grids.xlsx",
+  digits      = 3
+)
+
+# 3. Visualizar tabla de resultados
+head(grid_exec_summary$df[, c("grid_id", "area_m2", "pct_vegetation", "pct_bare_soil", 
+                              "NDVI_mean", "NDVI_sd", "NDVI_median", 
+                              "dominant_class", "surveillance_priority")], 5)
+
+# 4. Mapeo cartográfico estático de la cuadrícula
+p_grid <- d4h_plot(
+  x           = grid_exec_summary,
+  interactive = FALSE,
+  palette     = "viridis",
+  title       = "Malla Hexagonal de Vigilancia Vectorial (50m)"
+)
+print(p_grid)
+
+# 5. Exploración web interactiva
+m_grid <- d4h_plot(
+  x           = grid_exec_summary,
+  interactive = TRUE,
+  palette     = "viridis",
+  title       = "Malla Hexagonal Interactiva (50m)"
+)
+m_grid
+```
+
+---
+
+## 3. Caso 3: Segmentación de Agua, Edificaciones y Priorización
+
+**Objetivo:** Segmentar cuerpos de agua acumulada mediante umbrales espectrales, delinear huellas de viviendas de forma nativa e integrar ambas capas físicas en la cuadrícula de vigilancia para identificar zonas críticas.
+
+```{r}
+#| label: caso-3-segmentacion
+
+# 1. Segmentar cuerpos de agua superficiales (con filtro óptico anti-reflejos)
+water_sf <- d4h_segment_water(
+  raster_in            = r_ndwi,
+  rgb_raster           = path_rgb,
+  threshold            = 0.0,
+  is_ndwi              = TRUE,
+  max_water_brightness = 95.0,
+  min_area_m2          = 2.0,
+  max_area_m2          = 50000.0,
+  method               = "spectral"
+)
+
+# 2. Segmentar edificaciones mediante umbrales espectrales/ópticos nativos
+buildings_sf <- d4h_segment_buildings(
+  rgb_raster     = path_rgb,
+  min_area_m2    = 12.0,
+  max_area_m2    = 600.0,
+  method         = "spectral"
+)
+
+# 3. Consolidar capas vectoriales físicas
+features_sf <- d4h_combine_features(
+  water     = water_sf,
+  buildings = buildings_sf
+)
+
+# 4. Análisis zonal automático cruzando raster, cuadrícula y objetos vectoriales
+grid_analysis <- d4h_executive_summary(
+  raster_in = r_ndvi,
+  grid      = grid_hex,
+  features  = features_sf,
+  out_xlsx  = "salidas/Executive_Summary_Caso03_Agua_Edificaciones.xlsx"
+)
+
+# Vista previa de celdas con conteo y proporciones
+head(grid_analysis$df[, c("grid_id", "n_houses", "n_water_bodies", "pct_houses", 
+                          "pct_water", "pct_vegetation", "pct_bare_soil", 
+                          "dominant_class", "surveillance_priority")], 5)
+
+# 5. Mapeo cartográfico de zonificación y estratificación de riesgo
+p_surveillance <- d4h_plot(
+  x        = grid_analysis,
+  zcol     = "surveillance_priority",
+  features = features_sf,
+  ortho    = path_rgb,
+  title    = "Estratificación Operativa de Vigilancia Entomológica"
+)
+print(p_surveillance)
+
+# 6. Desglose composicional de coberturas por cuadrícula
+grid_composition <- d4h_grid_composition(
+  grid           = grid_hex,
+  water          = water_sf,
+  buildings      = buildings_sf,
+  ndvi_raster    = r_ndvi,
+  veg_threshold  = 0.30,
+  soil_threshold = 0.15,
+  out_xlsx       = "salidas/Executive_Summary_Caso03_Composicion.xlsx"
+)
+head(sf::st_drop_geometry(grid_composition), 5)
+```
+
+---
+
+## 4. Caso 4: Puntos GPS de Viviendas, Buffers y Distancia al Agua
+
+**Objetivo:** Analizar buffers focales peri-domiciliarios (radio de vuelo vectorial de 150 m) alrededor de viviendas georreferenciadas, modelar la distancia mínima a criaderos acuáticos y calcular el puntaje de proximidad exponencial $e^{-d/\lambda}$.
+
+```{r}
+#| label: caso-4-viviendas-buffers
+
+# 1. Análisis focal con buffer de 150 metros (3 celdas de 50m)
+res_buffer <- d4h_indicator_buffer(
+  indicator        = "NDVI",
+  houses           = houses_file,
+  radius           = 3,             # 3 celdas de radio
+  cell_size        = 50,            # 50m de celda -> 150m de radio
+  radius_in_meters = FALSE,
+  nir              = path_nir,
+  red              = path_r,
+  square           = FALSE,         # Malla hexagonal dentro del buffer
+  mask_outside     = TRUE,          # Enmascara el exterior no focal
+  house_color      = "red",
+  house_size       = 2.5,
+  palette          = "viridis",
+  limits           = c(0.1, 0.9),
+  title            = "Radio de Vuelo Vectorial (150m) - NDVI Focal Peri-domiciliario",
+  plot             = TRUE
+)
+
+# 2. Extraer casas georreferenciadas desde el resultado
+casas_sf <- res_buffer$houses
+
+# 3. Modelado de distancia mínima euclidiana al agua y niveles de proximidad
+water_proximity_sf <- d4h_distance_to_water(
+  buildings        = casas_sf,
+  sources          = water_sf,
+  decay_lambda     = 100.0,         # Radio característico de dispersión (100 m)
+  buffer_breaks    = c(50, 100, 200),
+  proximity_labels = c("Proximidad Inmediata (<50m)", 
+                       "Proximidad Alta (50-100m)", 
+                       "Proximidad Moderada (100-200m)", 
+                       "Distal (>200m)")
+)
+
+head(as.data.frame(water_proximity_sf[, c("dist_water_m", "nearest_water_id", 
+                                          "proximity_score", "proximity_level")]))
+
+# 4. Generación de superficie continua de distancia al agua (Heatmap raster)
+r_dist_water <- d4h_raster_distance(
+  sources    = water_sf,
+  raster_ref = r_ndwi
+)
+
+d4h_plot(
+  raster_in = r_dist_water,
+  title     = "Distancia Continua a Cuerpos de Agua (metros)",
+  palette   = "magma"
+)
+
+# 5. Resumen ejecutivo integrado con proximidad de viviendas exportado a Excel
+houses_exec_summary <- d4h_executive_summary(
+  raster_in        = res_buffer$raster,
+  houses_proximity = water_proximity_sf,
+  by               = "general",
+  out_xlsx         = "salidas/Executive_Summary_Caso04_Viviendas_Proximidad.xlsx",
+  sample_size      = 1000000,
+  digits           = 3
+)
+print(houses_exec_summary)
+```
+
+---
+
+## 5. Visualizador Interactivo Swipe (Deslizador Comparativo)
+
+**Objetivo:** Contrastar visualmente mediante una cortina deslizante interactiva (*swipe slider*) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (**NDVI**) frente a la máscara de sustrato expuesto (**Suelo Desnudo / Bare Soil**), o contra la cuadrícula de vigilancia.
+
+```{r}
+#| label: swipe-slider
+
+# 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI
+r_soil <- d4h_bare_soil(ndvi_raster = r_ndvi, threshold = 0.15)
+
+# 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)
+swipe_viewer <- d4h_mapview_swipe(
+  x       = r_ndvi,
+  y       = r_soil,
+  col_x   = "viridis",
+  col_y   = c("#f5f5f5", "#8d5b4c"),
+  basemap = TRUE
+)
+
+# Renderizar en el visor web o HTML
+swipe_viewer
+```
+
+---
+
+## 6. Resumen de Salidas Generadas
+
+Al completar la ejecución de este documento Quarto, encontrará en su carpeta `salidas/`:
+- `Executive_Summary_Caso01_Metricas.xlsx`: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.
+- `Executive_Summary_Caso02_Grids.xlsx`: Estadísticas zonales detalladas por hexágono de 50 metros.
+- `Executive_Summary_Caso03_Agua_Edificaciones.xlsx`: Cruce de conteo de casas, cuerpos de agua y priorización.
+- `Executive_Summary_Caso03_Composicion.xlsx`: Desglose porcentual exacto por tipo de cobertura por cuadrícula.
+- `Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.
