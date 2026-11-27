@@ -39,7 +39,12 @@ d4h_plot(
   max_pixels = 5e+05,
   zcol = NULL,
   ortho = NULL,
-  general = FALSE
+  general = FALSE,
+  bbox = TRUE,
+  scale_bar = TRUE,
+  north_arrow = TRUE,
+  scale = NULL,
+  north = NULL
 )
 ```
 
@@ -149,6 +154,13 @@ d4h_plot(
   Logical. If TRUE, transforms continuous raster layers into homogeneous
   mosaics filled with the overall global mean value across valid pixels
   before plotting (default: FALSE).
+
+- bbox:
+
+  Logical. If `TRUE` (default), expands the cartographic bounding box
+  and renders coordinate gridlines. If `FALSE`, fits the canvas strictly
+  to the spatial footprint, eliminating unnecessary white margins and
+  outer rectangular whitespace around masked buffers.
 
 ## Value
 

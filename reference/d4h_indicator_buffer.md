@@ -12,9 +12,14 @@ layer.
 d4h_indicator_buffer(
   indicator = "NDVI",
   houses,
-  radius = 3,
+  radius_m = NULL,
+  radius_grids = NULL,
+  radius = NULL,
   cell_size = 50,
   radius_in_meters = FALSE,
+  meters = NULL,
+  grids = NULL,
+  grid = NULL,
   nir = NULL,
   red = NULL,
   green = NULL,
@@ -30,7 +35,11 @@ d4h_indicator_buffer(
   palette = "viridis",
   limits = NULL,
   title = NULL,
-  plot = TRUE
+  plot = TRUE,
+  interactive = FALSE,
+  bbox = TRUE,
+  scale_bar = TRUE,
+  north_arrow = TRUE
 )
 ```
 
@@ -50,11 +59,20 @@ d4h_indicator_buffer(
   Character path, data.frame, SpatVector, or sf object containing house
   coordinates (e.g., CSV with lon/lat or x/y columns).
 
+- radius_m:
+
+  Numeric (optional). Buffer radius surrounding each house in meters
+  (e.g., `radius_m = 150`). Mutually exclusive with `radius_grids`.
+
+- radius_grids:
+
+  Numeric (optional). Buffer radius surrounding each house measured in
+  number of grid units (e.g., `radius_grids = 3`). Mutually exclusive
+  with `radius_m`.
+
 - radius:
 
-  Numeric. Buffer radius surrounding each house. Defined in number of
-  grid cells (default: 3). If `radius_in_meters = TRUE`, interpreted
-  directly as meters.
+  Numeric (deprecated alias for radius distance).
 
 - cell_size:
 
@@ -63,8 +81,22 @@ d4h_indicator_buffer(
 
 - radius_in_meters:
 
-  Logical. If FALSE (default), total buffer distance is
-  `radius * cell_size`. If TRUE, total buffer distance is `radius`.
+  Logical (deprecated, use `radius_m` directly).
+
+- meters:
+
+  Alias for `radius_m`.
+
+- grids:
+
+  Alias for `radius_grids`.
+
+- grid:
+
+  SpatVector, sf, or character path (optional). An already existing
+  spatial grid (e.g. from `d4h_hex_grid`). When provided, grid cells
+  intersecting the household buffers are automatically extracted, and
+  `cell_size` / `square` are automatically inferred.
 
 - nir:
 
@@ -136,7 +168,17 @@ d4h_indicator_buffer(
 - plot:
 
   Logical. If TRUE (default), returns a list with the raster, grid
-  summary, and ggplot. If FALSE, skips rendering.
+  summary, and ggplot / mapview. If FALSE, skips rendering.
+
+- interactive:
+
+  Logical. If TRUE, generates an interactive WebGIS mapview widget. If
+  FALSE (default), generates a publication-ready ggplot2 graphic.
+
+- bbox:
+
+  Logical. If TRUE (default), keeps default plot coordinate bounding box
+  and gridlines. If FALSE, tightly fits geometry without extra margins.
 
 ## Value
 

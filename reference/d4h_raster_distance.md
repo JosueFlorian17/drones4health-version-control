@@ -7,7 +7,12 @@ across the entire flight extent.
 ## Usage
 
 ``` r
-d4h_raster_distance(sources, raster_ref)
+d4h_raster_distance(
+  sources,
+  raster_ref = NULL,
+  template_raster = NULL,
+  max_dist_m = NULL
+)
 ```
 
 ## Arguments

@@ -85,8 +85,6 @@ Operational surveillance grids (hexagons/squares), grid-level
 distance-to-water proximity exposure modeling, land cover percentage
 composition, and zonal summary statistics extraction.
 
-- [`d4h_make_grid()`](https://josueflorian17.github.io/drones4health-version-control/reference/d4h_make_grid.md)
-  : Generate Operational Spatial Surveillance Grid (Square or Hexagonal)
 - [`d4h_hex_grid()`](https://josueflorian17.github.io/drones4health-version-control/reference/d4h_hex_grid.md)
   : Generate Hexagonal Surveillance Grid
 - [`d4h_grid_distance_to_water()`](https://josueflorian17.github.io/drones4health-version-control/reference/d4h_grid_distance_to_water.md)

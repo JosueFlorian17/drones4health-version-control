@@ -99,7 +99,10 @@ print(water_sf)
 
 ### 3.4 Residential Building Footprint Segmentation
 
-We extract residential dwellings and structures using spectral and brightness thresholding directly on the natural visible RGB imagery (or optionally via Meta's Segment Anything Model `method = "sam"` when Python/reticulate and SAM weights are configured):
+We extract residential dwellings and structures using spectral and
+brightness thresholding directly on the natural visible RGB imagery (or
+optionally via Meta’s Segment Anything Model `method = "sam"` when
+Python/reticulate and SAM weights are configured):
 
 ``` r
 
