@@ -63,8 +63,16 @@ if (length(paquetes_faltantes) > 0) {
   install.packages(paquetes_faltantes)
 }
 
-# 3. Instalar drones4health desde GitHub
-remotes::install_github("JosueFlorian17/drones4health-version-control", ref = "main", force = FALSE)
+# 3. Instalar o actualizar drones4health desde GitHub de forma 100% no interactiva
+# upgrade = "never": evita preguntas en consola sobre actualizar paquetes existentes
+# build_vignettes = FALSE: instalación instantánea sin compilar documentación pesada
+remotes::install_github(
+  "JosueFlorian17/drones4health-version-control",
+  ref = "main",
+  upgrade = "never",
+  build_vignettes = FALSE,
+  quiet = TRUE
+)
 ```
 
 ### 0.2 Carga de Librerías
