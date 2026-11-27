@@ -389,10 +389,6 @@ houses_exec_summary <- d4h_executive_summary(
 )
 print(houses_exec_summary)
 ```
-  digits           = 3
-)
-print(houses_exec_summary)
-```
 
 ---
 

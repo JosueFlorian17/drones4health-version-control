@@ -3492,6 +3492,7 @@ window.onload = function() {
   <li><a href="#caso-2-cuadrículas-de-vigilancia-y-estadísticas-zonales" id="toc-caso-2-cuadrículas-de-vigilancia-y-estadísticas-zonales" class="nav-link" data-scroll-target="#caso-2-cuadrículas-de-vigilancia-y-estadísticas-zonales">2. Caso 2: Cuadrículas de Vigilancia y Estadísticas Zonales</a></li>
   <li><a href="#caso-3-segmentación-de-agua-edificaciones-y-priorización" id="toc-caso-3-segmentación-de-agua-edificaciones-y-priorización" class="nav-link" data-scroll-target="#caso-3-segmentación-de-agua-edificaciones-y-priorización">3. Caso 3: Segmentación de Agua, Edificaciones y Priorización</a></li>
   <li><a href="#caso-4-puntos-gps-de-viviendas-buffers-y-distancia-al-agua" id="toc-caso-4-puntos-gps-de-viviendas-buffers-y-distancia-al-agua" class="nav-link" data-scroll-target="#caso-4-puntos-gps-de-viviendas-buffers-y-distancia-al-agua">4. Caso 4: Puntos GPS de Viviendas, Buffers y Distancia al Agua</a></li>
+  <li><a href="#visualizador-interactivo-swipe-deslizador-comparativo" id="toc-visualizador-interactivo-swipe-deslizador-comparativo" class="nav-link" data-scroll-target="#visualizador-interactivo-swipe-deslizador-comparativo">5. Visualizador Interactivo Swipe (Deslizador Comparativo)</a></li>
   <li><a href="#resumen-de-salidas-generadas" id="toc-resumen-de-salidas-generadas" class="nav-link" data-scroll-target="#resumen-de-salidas-generadas">6. Resumen de Salidas Generadas</a></li>
   </ul>
 </nav>
@@ -3905,33 +3906,30 @@ window.onload = function() {
 <span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(houses_exec_summary)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>digits = 3 ) print(houses_exec_summary)</p>
-<pre><code>
----
-
-## 5. Visualizador Interactivo Swipe (Deslizador Comparativo)
-
-**Objetivo:** Contrastar visualmente mediante una cortina deslizante interactiva (*swipe slider*) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (**NDVI**) frente a la máscara de sustrato expuesto (**Suelo Desnudo / Bare Soil**), o contra la cuadrícula de vigilancia.
-
-
-::: {.cell}
-
-```{.r .cell-code}
-# 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI
-r_soil &lt;- d4h_bare_soil(ndvi_raster = r_ndvi, threshold = 0.15)
-
-# 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)
-swipe_viewer &lt;- d4h_mapview_swipe(
-  x       = r_ndvi,
-  y       = r_soil,
-  col_x   = &quot;viridis&quot;,
-  col_y   = c(&quot;#f5f5f5&quot;, &quot;#8d5b4c&quot;),
-  basemap = TRUE
-)
-
-# Renderizar en el visor web o HTML
-swipe_viewer</code></pre>
-<p>:::</p>
+<hr>
+</section>
+<section id="visualizador-interactivo-swipe-deslizador-comparativo" class="level2">
+<h2 class="anchored" data-anchor-id="visualizador-interactivo-swipe-deslizador-comparativo">5. Visualizador Interactivo Swipe (Deslizador Comparativo)</h2>
+<p><strong>Objetivo:</strong> Contrastar visualmente mediante una cortina deslizante interactiva (<em>swipe slider</em>) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (<strong>NDVI</strong>) frente a la máscara de sustrato expuesto (<strong>Suelo Desnudo / Bare Soil</strong>), o contra la cuadrícula de vigilancia.</p>
+<div class="cell">
+<details open class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>r_soil <span class="ot">&lt;-</span> <span class="fu">d4h_bare_soil</span>(<span class="at">ndvi_raster =</span> r_ndvi, <span class="at">threshold =</span> <span class="fl">0.15</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <hr>
 </section>
 <section id="resumen-de-salidas-generadas" class="level2">
@@ -4785,46 +4783,42 @@ swipe_viewer</code></pre>
 <span id="cb9-403"><a href="#cb9-403" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-404"><a href="#cb9-404" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(houses_exec_summary)</span>
 <span id="cb9-405"><a href="#cb9-405" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-406"><a href="#cb9-406" aria-hidden="true" tabindex="-1"></a>  digits           = 3</span>
-<span id="cb9-407"><a href="#cb9-407" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-408"><a href="#cb9-408" aria-hidden="true" tabindex="-1"></a>print(houses_exec_summary)</span>
-<span id="cb9-409"><a href="#cb9-409" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-406"><a href="#cb9-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-407"><a href="#cb9-407" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-408"><a href="#cb9-408" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-409"><a href="#cb9-409" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Visualizador Interactivo Swipe (Deslizador Comparativo)</span></span>
 <span id="cb9-410"><a href="#cb9-410" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-411"><a href="#cb9-411" aria-hidden="true" tabindex="-1"></a><span class="in">---</span></span>
+<span id="cb9-411"><a href="#cb9-411" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Contrastar visualmente mediante una cortina deslizante interactiva (*swipe slider*) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (**NDVI**) frente a la máscara de sustrato expuesto (**Suelo Desnudo / Bare Soil**), o contra la cuadrícula de vigilancia.</span>
 <span id="cb9-412"><a href="#cb9-412" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-413"><a href="#cb9-413" aria-hidden="true" tabindex="-1"></a><span class="in">## 5. Visualizador Interactivo Swipe (Deslizador Comparativo)</span></span>
-<span id="cb9-414"><a href="#cb9-414" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-415"><a href="#cb9-415" aria-hidden="true" tabindex="-1"></a><span class="in">**Objetivo:** Contrastar visualmente mediante una cortina deslizante interactiva (*swipe slider*) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (**NDVI**) frente a la máscara de sustrato expuesto (**Suelo Desnudo / Bare Soil**), o contra la cuadrícula de vigilancia.</span></span>
-<span id="cb9-416"><a href="#cb9-416" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-419"><a href="#cb9-419" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-420"><a href="#cb9-420" aria-hidden="true" tabindex="-1"></a><span class="in">#| label: swipe-slider</span></span>
-<span id="cb9-421"><a href="#cb9-421" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-422"><a href="#cb9-422" aria-hidden="true" tabindex="-1"></a><span class="in"># 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI</span></span>
-<span id="cb9-423"><a href="#cb9-423" aria-hidden="true" tabindex="-1"></a><span class="in">r_soil &lt;- d4h_bare_soil(ndvi_raster = r_ndvi, threshold = 0.15)</span></span>
-<span id="cb9-424"><a href="#cb9-424" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-425"><a href="#cb9-425" aria-hidden="true" tabindex="-1"></a><span class="in"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
-<span id="cb9-426"><a href="#cb9-426" aria-hidden="true" tabindex="-1"></a><span class="in">swipe_viewer &lt;- d4h_mapview_swipe(</span></span>
-<span id="cb9-427"><a href="#cb9-427" aria-hidden="true" tabindex="-1"></a><span class="in">  x       = r_ndvi,</span></span>
-<span id="cb9-428"><a href="#cb9-428" aria-hidden="true" tabindex="-1"></a><span class="in">  y       = r_soil,</span></span>
-<span id="cb9-429"><a href="#cb9-429" aria-hidden="true" tabindex="-1"></a><span class="in">  col_x   = &quot;viridis&quot;,</span></span>
-<span id="cb9-430"><a href="#cb9-430" aria-hidden="true" tabindex="-1"></a><span class="in">  col_y   = c(&quot;#f5f5f5&quot;, &quot;#8d5b4c&quot;),</span></span>
-<span id="cb9-431"><a href="#cb9-431" aria-hidden="true" tabindex="-1"></a><span class="in">  basemap = TRUE</span></span>
-<span id="cb9-432"><a href="#cb9-432" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb9-415"><a href="#cb9-415" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-416"><a href="#cb9-416" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: swipe-slider</span></span>
+<span id="cb9-417"><a href="#cb9-417" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-418"><a href="#cb9-418" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI</span></span>
+<span id="cb9-419"><a href="#cb9-419" aria-hidden="true" tabindex="-1"></a>r_soil <span class="ot">&lt;-</span> <span class="fu">d4h_bare_soil</span>(<span class="at">ndvi_raster =</span> r_ndvi, <span class="at">threshold =</span> <span class="fl">0.15</span>)</span>
+<span id="cb9-420"><a href="#cb9-420" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-421"><a href="#cb9-421" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
+<span id="cb9-422"><a href="#cb9-422" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
+<span id="cb9-423"><a href="#cb9-423" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
+<span id="cb9-424"><a href="#cb9-424" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
+<span id="cb9-425"><a href="#cb9-425" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-426"><a href="#cb9-426" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
+<span id="cb9-427"><a href="#cb9-427" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-428"><a href="#cb9-428" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-429"><a href="#cb9-429" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-430"><a href="#cb9-430" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
+<span id="cb9-431"><a href="#cb9-431" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span>
+<span id="cb9-432"><a href="#cb9-432" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb9-433"><a href="#cb9-433" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a><span class="in"># Renderizar en el visor web o HTML</span></span>
-<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a><span class="in">swipe_viewer</span></span>
-<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Resumen de Salidas Generadas</span></span>
 <span id="cb9-437"><a href="#cb9-437" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Resumen de Salidas Generadas</span></span>
-<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a>Al completar la ejecución de este documento Quarto, encontrará en su carpeta <span class="in">`salidas/`</span>:</span>
-<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso01_Metricas.xlsx`</span>: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.</span>
-<span id="cb9-444"><a href="#cb9-444" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso02_Grids.xlsx`</span>: Estadísticas zonales detalladas por hexágono de 50 metros.</span>
-<span id="cb9-445"><a href="#cb9-445" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Agua_Edificaciones.xlsx`</span>: Cruce de conteo de casas, cuerpos de agua y priorización.</span>
-<span id="cb9-446"><a href="#cb9-446" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Composicion.xlsx`</span>: Desglose porcentual exacto por tipo de cobertura por cuadrícula.</span>
-<span id="cb9-447"><a href="#cb9-447" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`</span>: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.</span>
+<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a>Al completar la ejecución de este documento Quarto, encontrará en su carpeta <span class="in">`salidas/`</span>:</span>
+<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso01_Metricas.xlsx`</span>: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.</span>
+<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso02_Grids.xlsx`</span>: Estadísticas zonales detalladas por hexágono de 50 metros.</span>
+<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Agua_Edificaciones.xlsx`</span>: Cruce de conteo de casas, cuerpos de agua y priorización.</span>
+<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Composicion.xlsx`</span>: Desglose porcentual exacto por tipo de cobertura por cuadrícula.</span>
+<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`</span>: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
