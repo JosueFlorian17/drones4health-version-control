@@ -145,16 +145,17 @@ r_ndvi <- d4h_ndvi(nir = path_nir, red = path_r)
 r_ndwi <- d4h_ndwi(green = path_g, nir = path_nir)
 
 # 2. Visualización estática cartográfica (ggplot2 + tidyterra)
+# Nota: Por defecto, d4h_plot() asigna automáticamente limits = c(-0.1, 0.9) a capas de NDVI
 p_ndvi <- d4h_plot(
   x           = r_ndvi,
   interactive = FALSE,
   palette     = "viridis",
-  title       = "Densidad de Copa y Vigor Vegetal (NDVI)",
-  limits      = c(-0.1, 0.9)
+  title       = "Densidad de Copa y Vigor Vegetal (NDVI)"
 )
 print(p_ndvi)
 
 # 3. Visualización interactiva web (mapview)
+# Comparte automáticamente los mismos límites por defecto c(-0.1, 0.9)
 m_ndvi <- d4h_plot(
   x           = r_ndvi,
   interactive = TRUE,

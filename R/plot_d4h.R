@@ -69,24 +69,24 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
   if (!is.null(scale)) scale_bar <- scale
   if (!is.null(north)) north_arrow <- north
 
-  # Support buffer analysis compound object (from d4h_indicator_buffer)
+  # Support buffer analysis compound object (from d4h_indicator_buffer or custom list)
   buffer_poly <- NULL
-  if (inherits(x, "d4h_buffer_analysis") || (is.list(x) && all(c("raster", "houses", "buffer") %in% names(x)))) {
-    buffer_poly <- x$buffer
-    if (is.null(houses)) houses <- x$houses
+  if (inherits(x, "d4h_buffer_analysis") || (is.list(x) && !inherits(x, c("sf", "SpatVector", "SpatRaster", "data.frame")))) {
+    if ("buffer" %in% names(x)) buffer_poly <- x$buffer
+    if (is.null(houses) && !is.null(x$houses)) houses <- x$houses
     if (is.null(grid) && !is.null(x$grid)) grid <- x$grid
-    x <- x$raster
+    if (!is.null(x$raster)) {
+      x <- x$raster
+    } else if (!is.null(x$sf)) {
+      x <- x$sf
+    }
   }
-  if (!is.null(y) && (inherits(y, "d4h_buffer_analysis") || (is.list(y) && all(c("raster", "houses", "buffer") %in% names(y))))) {
-    y <- y$raster
-  }
-
-  # Support compound result object with $sf (e.g. from d4h_executive_summary or d4h_extract_indicators)
-  if (is.list(x) && !inherits(x, c("sf", "SpatVector", "SpatRaster")) && !is.null(x$sf)) {
-    x <- x$sf
-  }
-  if (!is.null(y) && is.list(y) && !inherits(y, c("sf", "SpatVector", "SpatRaster")) && !is.null(y$sf)) {
-    y <- y$sf
+  if (!is.null(y) && (inherits(y, "d4h_buffer_analysis") || (is.list(y) && !inherits(y, c("sf", "SpatVector", "SpatRaster", "data.frame"))))) {
+    if (!is.null(y$raster)) {
+      y <- y$raster
+    } else if (!is.null(y$sf)) {
+      y <- y$sf
+    }
   }
   if (!is.null(grid) && is.list(grid) && !inherits(grid, c("sf", "SpatVector", "SpatRaster")) && !is.null(grid$sf)) {
     grid <- grid$sf
@@ -161,6 +161,31 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
     if (is.null(title)) {
       title <- paste0("General Scene Mean Baseline (", names(x)[1], ")")
     }
+  }
+
+  # Limites inteligentes por defecto para indices normalizados y de vegetacion
+  .detect_default_limits <- function(obj) {
+    nm <- ""
+    if (inherits(obj, "SpatRaster")) {
+      nm <- tolower(names(obj[[1]])[1])
+    } else if (is.character(obj) && length(obj) == 1L) {
+      nm <- tolower(basename(obj))
+    }
+    if (nzchar(nm)) {
+      if (grepl("ndvi|savi|gndvi|ndre|vari|evi", nm)) {
+        return(c(-0.1, 0.9))
+      } else if (grepl("ndwi|mndwi|ndbi", nm)) {
+        return(c(-0.5, 0.8))
+      }
+    }
+    NULL
+  }
+
+  if (is.null(limits)) {
+    limits <- .detect_default_limits(x)
+  }
+  if (is.null(limits_y) && !is.null(y)) {
+    limits_y <- .detect_default_limits(y)
   }
 
   # ============================================================================

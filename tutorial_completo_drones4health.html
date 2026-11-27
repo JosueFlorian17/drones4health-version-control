@@ -3664,34 +3664,35 @@ window.onload = function() {
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>r_ndwi <span class="ot">&lt;-</span> <span class="fu">d4h_ndwi</span>(<span class="at">green =</span> path_g, <span class="at">nir =</span> path_nir)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Visualización estática cartográfica (ggplot2 + tidyterra)</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>p_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Densidad de Copa y Vigor Vegetal (NDVI)&quot;</span>,</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits      =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">0.9</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Nota: Por defecto, d4h_plot() asigna automáticamente limits = c(-0.1, 0.9) a capas de NDVI</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>p_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Densidad de Copa y Vigor Vegetal (NDVI)&quot;</span></span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_ndvi)</span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Visualización interactiva web (mapview)</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>m_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;NDVI Interactivo&quot;</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>m_ndvi</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Generación y exportación de resumen ejecutivo a Excel</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>exec_summary_case01 <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in   =</span> <span class="fu">list</span>(r_ndvi, r_ndwi),</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">by          =</span> <span class="st">&quot;general&quot;</span>,</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx    =</span> <span class="st">&quot;salidas/Executive_Summary_Caso01_Metricas.xlsx&quot;</span>,</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">1000000</span>,</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits      =</span> <span class="dv">3</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(exec_summary_case01)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Comparte automáticamente los mismos límites por defecto c(-0.1, 0.9)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>m_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;NDVI Interactivo&quot;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>m_ndvi</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Generación y exportación de resumen ejecutivo a Excel</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>exec_summary_case01 <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in   =</span> <span class="fu">list</span>(r_ndvi, r_ndwi),</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">by          =</span> <span class="st">&quot;general&quot;</span>,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx    =</span> <span class="st">&quot;salidas/Executive_Summary_Caso01_Metricas.xlsx&quot;</span>,</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">1000000</span>,</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits      =</span> <span class="dv">3</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(exec_summary_case01)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <hr>
@@ -4539,286 +4540,287 @@ window.onload = function() {
 <span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a>r_ndwi <span class="ot">&lt;-</span> <span class="fu">d4h_ndwi</span>(<span class="at">green =</span> path_g, <span class="at">nir =</span> path_nir)</span>
 <span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Visualización estática cartográfica (ggplot2 + tidyterra)</span></span>
-<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>p_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
-<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Densidad de Copa y Vigor Vegetal (NDVI)&quot;</span>,</span>
-<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits      =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">0.9</span>)</span>
+<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a><span class="co"># Nota: Por defecto, d4h_plot() asigna automáticamente limits = c(-0.1, 0.9) a capas de NDVI</span></span>
+<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a>p_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
+<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Densidad de Copa y Vigor Vegetal (NDVI)&quot;</span></span>
 <span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_ndvi)</span>
 <span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Visualización interactiva web (mapview)</span></span>
-<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a>m_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
-<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;NDVI Interactivo&quot;</span></span>
-<span id="cb9-171"><a href="#cb9-171" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a>m_ndvi</span>
-<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Generación y exportación de resumen ejecutivo a Excel</span></span>
-<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a>exec_summary_case01 <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
-<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in   =</span> <span class="fu">list</span>(r_ndvi, r_ndwi),</span>
-<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a>  <span class="at">by          =</span> <span class="st">&quot;general&quot;</span>,</span>
-<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx    =</span> <span class="st">&quot;salidas/Executive_Summary_Caso01_Metricas.xlsx&quot;</span>,</span>
-<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">1000000</span>,</span>
-<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits      =</span> <span class="dv">3</span></span>
-<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(exec_summary_case01)</span>
-<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Caso 2: Cuadrículas de Vigilancia y Estadísticas Zonales</span></span>
-<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Particionar el área de vuelo del dron en una malla hexagonal operativa (50 m), extraer estadísticas zonales por celda, descartar celdas periféricas con cobertura de datos insuficiente (&lt; 50% de solapamiento con el ortomosaico) y colorear el mapa en función del promedio del índice biofísico (**NDVI medio**).</span>
-<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-194"><a href="#cb9-194" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-195"><a href="#cb9-195" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: caso-2-cuadriculas</span></span>
-<span id="cb9-196"><a href="#cb9-196" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-197"><a href="#cb9-197" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Generar cuadrícula hexagonal operativa de 50 metros</span></span>
-<span id="cb9-198"><a href="#cb9-198" aria-hidden="true" tabindex="-1"></a><span class="co"># Por defecto min_coverage_pct = 50 descarta celdas marginales que no tengan al menos 50% de datos</span></span>
-<span id="cb9-199"><a href="#cb9-199" aria-hidden="true" tabindex="-1"></a>grid_hex <span class="ot">&lt;-</span> <span class="fu">d4h_hex_grid</span>(<span class="at">aoi =</span> r_ndvi, <span class="at">cell_size =</span> <span class="dv">50</span>, <span class="at">min_coverage_pct =</span> <span class="dv">50</span>)</span>
-<span id="cb9-200"><a href="#cb9-200" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(grid_hex)</span>
-<span id="cb9-201"><a href="#cb9-201" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-202"><a href="#cb9-202" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Resumen ejecutivo zonal por cuadrícula (calcula momentos, proporciones y NDVI medio)</span></span>
-<span id="cb9-203"><a href="#cb9-203" aria-hidden="true" tabindex="-1"></a>grid_exec_summary <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
-<span id="cb9-204"><a href="#cb9-204" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in   =</span> r_ndvi,</span>
-<span id="cb9-205"><a href="#cb9-205" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid        =</span> grid_hex,</span>
-<span id="cb9-206"><a href="#cb9-206" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx    =</span> <span class="st">&quot;salidas/Executive_Summary_Caso02_Grids.xlsx&quot;</span>,</span>
-<span id="cb9-207"><a href="#cb9-207" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits      =</span> <span class="dv">3</span></span>
-<span id="cb9-208"><a href="#cb9-208" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-209"><a href="#cb9-209" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-210"><a href="#cb9-210" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Visualizar tabla de resultados</span></span>
-<span id="cb9-211"><a href="#cb9-211" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(grid_exec_summary<span class="sc">$</span>df[, <span class="fu">c</span>(<span class="st">&quot;grid_id&quot;</span>, <span class="st">&quot;area_m2&quot;</span>, <span class="st">&quot;pct_vegetation&quot;</span>, <span class="st">&quot;pct_bare_soil&quot;</span>, </span>
-<span id="cb9-212"><a href="#cb9-212" aria-hidden="true" tabindex="-1"></a>                              <span class="st">&quot;NDVI_mean&quot;</span>, <span class="st">&quot;NDVI_sd&quot;</span>, <span class="st">&quot;NDVI_median&quot;</span>, </span>
-<span id="cb9-213"><a href="#cb9-213" aria-hidden="true" tabindex="-1"></a>                              <span class="st">&quot;dominant_class&quot;</span>, <span class="st">&quot;surveillance_priority&quot;</span>)], <span class="dv">5</span>)</span>
-<span id="cb9-214"><a href="#cb9-214" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-215"><a href="#cb9-215" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Mapeo cartográfico estático coloreado por el promedio (NDVI_mean)</span></span>
-<span id="cb9-216"><a href="#cb9-216" aria-hidden="true" tabindex="-1"></a>p_grid <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-217"><a href="#cb9-217" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> grid_exec_summary,</span>
-<span id="cb9-218"><a href="#cb9-218" aria-hidden="true" tabindex="-1"></a>  <span class="at">zcol        =</span> <span class="st">&quot;NDVI_mean&quot;</span>,</span>
-<span id="cb9-219"><a href="#cb9-219" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb9-220"><a href="#cb9-220" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-221"><a href="#cb9-221" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Vigilancia Zonal: NDVI Promedio por Celda (50m)&quot;</span></span>
-<span id="cb9-222"><a href="#cb9-222" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-223"><a href="#cb9-223" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_grid)</span>
-<span id="cb9-224"><a href="#cb9-224" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-225"><a href="#cb9-225" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Exploración web interactiva coloreada por el promedio de cada celda</span></span>
-<span id="cb9-226"><a href="#cb9-226" aria-hidden="true" tabindex="-1"></a>m_grid <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-227"><a href="#cb9-227" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> grid_exec_summary,</span>
-<span id="cb9-228"><a href="#cb9-228" aria-hidden="true" tabindex="-1"></a>  <span class="at">zcol        =</span> <span class="st">&quot;NDVI_mean&quot;</span>,</span>
-<span id="cb9-229"><a href="#cb9-229" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb9-230"><a href="#cb9-230" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-231"><a href="#cb9-231" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Malla Hexagonal Interactiva: NDVI Promedio (50m)&quot;</span></span>
-<span id="cb9-232"><a href="#cb9-232" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-233"><a href="#cb9-233" aria-hidden="true" tabindex="-1"></a>m_grid</span>
-<span id="cb9-234"><a href="#cb9-234" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-235"><a href="#cb9-235" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-236"><a href="#cb9-236" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-237"><a href="#cb9-237" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-238"><a href="#cb9-238" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Caso 3: Segmentación de Agua, Edificaciones y Priorización</span></span>
-<span id="cb9-239"><a href="#cb9-239" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-240"><a href="#cb9-240" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Segmentar cuerpos de agua acumulada mediante umbrales espectrales, delinear huellas de viviendas de forma nativa e integrar ambas capas físicas en la cuadrícula de vigilancia para identificar zonas críticas.</span>
-<span id="cb9-241"><a href="#cb9-241" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-244"><a href="#cb9-244" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-245"><a href="#cb9-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: caso-3-segmentacion</span></span>
-<span id="cb9-246"><a href="#cb9-246" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-247"><a href="#cb9-247" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Segmentar cuerpos de agua superficiales (con filtro óptico anti-reflejos)</span></span>
-<span id="cb9-248"><a href="#cb9-248" aria-hidden="true" tabindex="-1"></a>water_sf <span class="ot">&lt;-</span> <span class="fu">d4h_segment_water</span>(</span>
-<span id="cb9-249"><a href="#cb9-249" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in            =</span> r_ndwi,</span>
-<span id="cb9-250"><a href="#cb9-250" aria-hidden="true" tabindex="-1"></a>  <span class="at">rgb_raster           =</span> path_rgb,</span>
-<span id="cb9-251"><a href="#cb9-251" aria-hidden="true" tabindex="-1"></a>  <span class="at">threshold            =</span> <span class="fl">0.0</span>,</span>
-<span id="cb9-252"><a href="#cb9-252" aria-hidden="true" tabindex="-1"></a>  <span class="at">is_ndwi              =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb9-253"><a href="#cb9-253" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_water_brightness =</span> <span class="fl">95.0</span>,</span>
-<span id="cb9-254"><a href="#cb9-254" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_area_m2          =</span> <span class="fl">2.0</span>,</span>
-<span id="cb9-255"><a href="#cb9-255" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_area_m2          =</span> <span class="fl">50000.0</span>,</span>
-<span id="cb9-256"><a href="#cb9-256" aria-hidden="true" tabindex="-1"></a>  <span class="at">method               =</span> <span class="st">&quot;spectral&quot;</span></span>
-<span id="cb9-257"><a href="#cb9-257" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-258"><a href="#cb9-258" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-259"><a href="#cb9-259" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Segmentar edificaciones mediante umbrales espectrales/ópticos nativos</span></span>
-<span id="cb9-260"><a href="#cb9-260" aria-hidden="true" tabindex="-1"></a>buildings_sf <span class="ot">&lt;-</span> <span class="fu">d4h_segment_buildings</span>(</span>
-<span id="cb9-261"><a href="#cb9-261" aria-hidden="true" tabindex="-1"></a>  <span class="at">rgb_raster     =</span> path_rgb,</span>
-<span id="cb9-262"><a href="#cb9-262" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_area_m2    =</span> <span class="fl">12.0</span>,</span>
-<span id="cb9-263"><a href="#cb9-263" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_area_m2    =</span> <span class="fl">600.0</span>,</span>
-<span id="cb9-264"><a href="#cb9-264" aria-hidden="true" tabindex="-1"></a>  <span class="at">method         =</span> <span class="st">&quot;spectral&quot;</span></span>
-<span id="cb9-265"><a href="#cb9-265" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-266"><a href="#cb9-266" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-267"><a href="#cb9-267" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Consolidar capas vectoriales físicas</span></span>
-<span id="cb9-268"><a href="#cb9-268" aria-hidden="true" tabindex="-1"></a>features_sf <span class="ot">&lt;-</span> <span class="fu">d4h_combine_features</span>(</span>
-<span id="cb9-269"><a href="#cb9-269" aria-hidden="true" tabindex="-1"></a>  <span class="at">water     =</span> water_sf,</span>
-<span id="cb9-270"><a href="#cb9-270" aria-hidden="true" tabindex="-1"></a>  <span class="at">buildings =</span> buildings_sf</span>
-<span id="cb9-271"><a href="#cb9-271" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-272"><a href="#cb9-272" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-273"><a href="#cb9-273" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Análisis zonal automático cruzando raster, cuadrícula y objetos vectoriales</span></span>
-<span id="cb9-274"><a href="#cb9-274" aria-hidden="true" tabindex="-1"></a>grid_analysis <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
-<span id="cb9-275"><a href="#cb9-275" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in =</span> r_ndvi,</span>
-<span id="cb9-276"><a href="#cb9-276" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid      =</span> grid_hex,</span>
-<span id="cb9-277"><a href="#cb9-277" aria-hidden="true" tabindex="-1"></a>  <span class="at">features  =</span> features_sf,</span>
-<span id="cb9-278"><a href="#cb9-278" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx  =</span> <span class="st">&quot;salidas/Executive_Summary_Caso03_Agua_Edificaciones.xlsx&quot;</span></span>
-<span id="cb9-279"><a href="#cb9-279" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-280"><a href="#cb9-280" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-281"><a href="#cb9-281" aria-hidden="true" tabindex="-1"></a><span class="co"># Vista previa de celdas con conteo y proporciones</span></span>
-<span id="cb9-282"><a href="#cb9-282" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(grid_analysis<span class="sc">$</span>df[, <span class="fu">c</span>(<span class="st">&quot;grid_id&quot;</span>, <span class="st">&quot;n_houses&quot;</span>, <span class="st">&quot;n_water_bodies&quot;</span>, <span class="st">&quot;pct_houses&quot;</span>, </span>
-<span id="cb9-283"><a href="#cb9-283" aria-hidden="true" tabindex="-1"></a>                          <span class="st">&quot;pct_water&quot;</span>, <span class="st">&quot;pct_vegetation&quot;</span>, <span class="st">&quot;pct_bare_soil&quot;</span>, </span>
-<span id="cb9-284"><a href="#cb9-284" aria-hidden="true" tabindex="-1"></a>                          <span class="st">&quot;dominant_class&quot;</span>, <span class="st">&quot;surveillance_priority&quot;</span>)], <span class="dv">5</span>)</span>
-<span id="cb9-285"><a href="#cb9-285" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-286"><a href="#cb9-286" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Mapeo cartográfico de zonificación y estratificación de riesgo</span></span>
-<span id="cb9-287"><a href="#cb9-287" aria-hidden="true" tabindex="-1"></a>p_surveillance <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-288"><a href="#cb9-288" aria-hidden="true" tabindex="-1"></a>  <span class="at">x        =</span> grid_analysis,</span>
-<span id="cb9-289"><a href="#cb9-289" aria-hidden="true" tabindex="-1"></a>  <span class="at">zcol     =</span> <span class="st">&quot;surveillance_priority&quot;</span>,</span>
-<span id="cb9-290"><a href="#cb9-290" aria-hidden="true" tabindex="-1"></a>  <span class="at">features =</span> features_sf,</span>
-<span id="cb9-291"><a href="#cb9-291" aria-hidden="true" tabindex="-1"></a>  <span class="at">ortho    =</span> path_rgb,</span>
-<span id="cb9-292"><a href="#cb9-292" aria-hidden="true" tabindex="-1"></a>  <span class="at">title    =</span> <span class="st">&quot;Estratificación Operativa de Vigilancia Entomológica&quot;</span></span>
-<span id="cb9-293"><a href="#cb9-293" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-294"><a href="#cb9-294" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_surveillance)</span>
-<span id="cb9-295"><a href="#cb9-295" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-296"><a href="#cb9-296" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Desglose composicional de coberturas por cuadrícula</span></span>
-<span id="cb9-297"><a href="#cb9-297" aria-hidden="true" tabindex="-1"></a>grid_composition <span class="ot">&lt;-</span> <span class="fu">d4h_grid_composition</span>(</span>
-<span id="cb9-298"><a href="#cb9-298" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid           =</span> grid_hex,</span>
-<span id="cb9-299"><a href="#cb9-299" aria-hidden="true" tabindex="-1"></a>  <span class="at">water          =</span> water_sf,</span>
-<span id="cb9-300"><a href="#cb9-300" aria-hidden="true" tabindex="-1"></a>  <span class="at">buildings      =</span> buildings_sf,</span>
-<span id="cb9-301"><a href="#cb9-301" aria-hidden="true" tabindex="-1"></a>  <span class="at">ndvi_raster    =</span> r_ndvi,</span>
-<span id="cb9-302"><a href="#cb9-302" aria-hidden="true" tabindex="-1"></a>  <span class="at">veg_threshold  =</span> <span class="fl">0.30</span>,</span>
-<span id="cb9-303"><a href="#cb9-303" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_threshold =</span> <span class="fl">0.15</span>,</span>
-<span id="cb9-304"><a href="#cb9-304" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx       =</span> <span class="st">&quot;salidas/Executive_Summary_Caso03_Composicion.xlsx&quot;</span></span>
-<span id="cb9-305"><a href="#cb9-305" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-306"><a href="#cb9-306" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>(grid_composition), <span class="dv">5</span>)</span>
-<span id="cb9-307"><a href="#cb9-307" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-308"><a href="#cb9-308" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-309"><a href="#cb9-309" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-310"><a href="#cb9-310" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-311"><a href="#cb9-311" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Caso 4: Puntos GPS de Viviendas, Buffers y Distancia al Agua</span></span>
-<span id="cb9-312"><a href="#cb9-312" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-313"><a href="#cb9-313" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Analizar buffers focales peri-domiciliarios (radio de vuelo vectorial de 150 m) alrededor de viviendas georreferenciadas, calcular la distancia mínima a fuentes de agua y plotear la cartografía epidemiológica integrada: ortomosaico de fondo, buffers delimitados con línea punteada, NDVI focal y **las viviendas coloreadas según su estrato de prioridad epidemiológica** (Crítico &lt;50m, Alto 50-100m, Moderado 100-200m, Bajo &gt;200m).</span>
-<span id="cb9-314"><a href="#cb9-314" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-317"><a href="#cb9-317" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-318"><a href="#cb9-318" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: caso-4-viviendas-buffers</span></span>
-<span id="cb9-319"><a href="#cb9-319" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-320"><a href="#cb9-320" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Análisis focal con buffer de 150 metros (3 celdas de 50m)</span></span>
-<span id="cb9-321"><a href="#cb9-321" aria-hidden="true" tabindex="-1"></a>res_buffer <span class="ot">&lt;-</span> <span class="fu">d4h_indicator_buffer</span>(</span>
-<span id="cb9-322"><a href="#cb9-322" aria-hidden="true" tabindex="-1"></a>  <span class="at">indicator        =</span> <span class="st">&quot;NDVI&quot;</span>,</span>
-<span id="cb9-323"><a href="#cb9-323" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses           =</span> houses_file,</span>
-<span id="cb9-324"><a href="#cb9-324" aria-hidden="true" tabindex="-1"></a>  <span class="at">radius           =</span> <span class="dv">3</span>,             <span class="co"># 3 celdas de radio</span></span>
-<span id="cb9-325"><a href="#cb9-325" aria-hidden="true" tabindex="-1"></a>  <span class="at">cell_size        =</span> <span class="dv">50</span>,            <span class="co"># 50m de celda -&gt; 150m de radio</span></span>
-<span id="cb9-326"><a href="#cb9-326" aria-hidden="true" tabindex="-1"></a>  <span class="at">radius_in_meters =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb9-327"><a href="#cb9-327" aria-hidden="true" tabindex="-1"></a>  <span class="at">nir              =</span> path_nir,</span>
-<span id="cb9-328"><a href="#cb9-328" aria-hidden="true" tabindex="-1"></a>  <span class="at">red              =</span> path_r,</span>
-<span id="cb9-329"><a href="#cb9-329" aria-hidden="true" tabindex="-1"></a>  <span class="at">square           =</span> <span class="cn">FALSE</span>,         <span class="co"># Malla hexagonal dentro del buffer</span></span>
-<span id="cb9-330"><a href="#cb9-330" aria-hidden="true" tabindex="-1"></a>  <span class="at">mask_outside     =</span> <span class="cn">TRUE</span>,          <span class="co"># Enmascara el exterior no focal</span></span>
-<span id="cb9-331"><a href="#cb9-331" aria-hidden="true" tabindex="-1"></a>  <span class="at">house_color      =</span> <span class="st">&quot;red&quot;</span>,</span>
-<span id="cb9-332"><a href="#cb9-332" aria-hidden="true" tabindex="-1"></a>  <span class="at">house_size       =</span> <span class="fl">2.5</span>,</span>
-<span id="cb9-333"><a href="#cb9-333" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette          =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-334"><a href="#cb9-334" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits           =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.9</span>),</span>
-<span id="cb9-335"><a href="#cb9-335" aria-hidden="true" tabindex="-1"></a>  <span class="at">title            =</span> <span class="st">&quot;Radio de Vuelo Vectorial (150m) - NDVI Focal Peri-domiciliario&quot;</span>,</span>
-<span id="cb9-336"><a href="#cb9-336" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot             =</span> <span class="cn">FALSE</span>          <span class="co"># Generaremos el ploteo integrado abajo</span></span>
-<span id="cb9-337"><a href="#cb9-337" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-338"><a href="#cb9-338" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-339"><a href="#cb9-339" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Extraer casas georreferenciadas desde el resultado</span></span>
-<span id="cb9-340"><a href="#cb9-340" aria-hidden="true" tabindex="-1"></a>casas_sf <span class="ot">&lt;-</span> res_buffer<span class="sc">$</span>houses</span>
-<span id="cb9-341"><a href="#cb9-341" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-342"><a href="#cb9-342" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Modelado de distancia mínima euclidiana al agua y niveles de prioridad/proximidad</span></span>
-<span id="cb9-343"><a href="#cb9-343" aria-hidden="true" tabindex="-1"></a>water_proximity_sf <span class="ot">&lt;-</span> <span class="fu">d4h_distance_to_water</span>(</span>
-<span id="cb9-344"><a href="#cb9-344" aria-hidden="true" tabindex="-1"></a>  <span class="at">buildings        =</span> casas_sf,</span>
-<span id="cb9-345"><a href="#cb9-345" aria-hidden="true" tabindex="-1"></a>  <span class="at">sources          =</span> water_sf,</span>
-<span id="cb9-346"><a href="#cb9-346" aria-hidden="true" tabindex="-1"></a>  <span class="at">decay_lambda     =</span> <span class="fl">100.0</span>,         <span class="co"># Radio característico de dispersión (100 m)</span></span>
-<span id="cb9-347"><a href="#cb9-347" aria-hidden="true" tabindex="-1"></a>  <span class="at">buffer_breaks    =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>),</span>
-<span id="cb9-348"><a href="#cb9-348" aria-hidden="true" tabindex="-1"></a>  <span class="at">proximity_labels =</span> <span class="fu">c</span>(<span class="st">&quot;Critical (&lt;50m)&quot;</span>, </span>
-<span id="cb9-349"><a href="#cb9-349" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;High (50-100m)&quot;</span>, </span>
-<span id="cb9-350"><a href="#cb9-350" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;Moderate (100-200m)&quot;</span>, </span>
-<span id="cb9-351"><a href="#cb9-351" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;Low (&gt;200m)&quot;</span>)</span>
-<span id="cb9-352"><a href="#cb9-352" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-353"><a href="#cb9-353" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-354"><a href="#cb9-354" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">as.data.frame</span>(water_proximity_sf[, <span class="fu">c</span>(<span class="st">&quot;dist_water_m&quot;</span>, <span class="st">&quot;nearest_water_id&quot;</span>, </span>
-<span id="cb9-355"><a href="#cb9-355" aria-hidden="true" tabindex="-1"></a>                                          <span class="st">&quot;proximity_score&quot;</span>, <span class="st">&quot;proximity_level&quot;</span>)]))</span>
-<span id="cb9-356"><a href="#cb9-356" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-357"><a href="#cb9-357" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Cartografía Integrada de Prioridad Epidemiológica:</span></span>
-<span id="cb9-358"><a href="#cb9-358" aria-hidden="true" tabindex="-1"></a><span class="co"># Ortomosaico base + NDVI focal en buffers + Viviendas coloreadas por nivel de riesgo</span></span>
-<span id="cb9-359"><a href="#cb9-359" aria-hidden="true" tabindex="-1"></a>p_case4 <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-360"><a href="#cb9-360" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> <span class="fu">list</span>(</span>
-<span id="cb9-361"><a href="#cb9-361" aria-hidden="true" tabindex="-1"></a>    <span class="at">raster =</span> res_buffer<span class="sc">$</span>raster,</span>
-<span id="cb9-362"><a href="#cb9-362" aria-hidden="true" tabindex="-1"></a>    <span class="at">buffer =</span> res_buffer<span class="sc">$</span>buffer</span>
-<span id="cb9-363"><a href="#cb9-363" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb9-364"><a href="#cb9-364" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses      =</span> water_proximity_sf, <span class="co"># Casas con estratificación de prioridad</span></span>
-<span id="cb9-365"><a href="#cb9-365" aria-hidden="true" tabindex="-1"></a>  <span class="at">ortho       =</span> path_rgb,           <span class="co"># Ortomosaico de alta resolución debajo</span></span>
-<span id="cb9-366"><a href="#cb9-366" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits      =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">0.9</span>),</span>
-<span id="cb9-367"><a href="#cb9-367" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-368"><a href="#cb9-368" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Prioridad Epidemiológica y Buffer Focal Peri-domiciliario (150m)&quot;</span>,</span>
-<span id="cb9-369"><a href="#cb9-369" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span></span>
-<span id="cb9-370"><a href="#cb9-370" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-371"><a href="#cb9-371" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_case4)</span>
-<span id="cb9-372"><a href="#cb9-372" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-373"><a href="#cb9-373" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Exploración web interactiva con Mapview / Leaflet</span></span>
-<span id="cb9-374"><a href="#cb9-374" aria-hidden="true" tabindex="-1"></a>m_case4 <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
-<span id="cb9-375"><a href="#cb9-375" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> res_buffer<span class="sc">$</span>raster,</span>
-<span id="cb9-376"><a href="#cb9-376" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses      =</span> water_proximity_sf,</span>
-<span id="cb9-377"><a href="#cb9-377" aria-hidden="true" tabindex="-1"></a>  <span class="at">water       =</span> water_sf,</span>
-<span id="cb9-378"><a href="#cb9-378" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb9-379"><a href="#cb9-379" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Mapa Interactivo de Exposición y Proximidad al Agua&quot;</span></span>
-<span id="cb9-380"><a href="#cb9-380" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-381"><a href="#cb9-381" aria-hidden="true" tabindex="-1"></a>m_case4</span>
-<span id="cb9-382"><a href="#cb9-382" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-383"><a href="#cb9-383" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Generación de superficie continua de distancia al agua (Heatmap raster)</span></span>
-<span id="cb9-384"><a href="#cb9-384" aria-hidden="true" tabindex="-1"></a>r_dist_water <span class="ot">&lt;-</span> <span class="fu">d4h_raster_distance</span>(</span>
-<span id="cb9-385"><a href="#cb9-385" aria-hidden="true" tabindex="-1"></a>  <span class="at">sources    =</span> water_sf,</span>
-<span id="cb9-386"><a href="#cb9-386" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_ref =</span> r_ndwi</span>
-<span id="cb9-387"><a href="#cb9-387" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-388"><a href="#cb9-388" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-389"><a href="#cb9-389" aria-hidden="true" tabindex="-1"></a><span class="fu">d4h_plot</span>(</span>
-<span id="cb9-390"><a href="#cb9-390" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in =</span> r_dist_water,</span>
-<span id="cb9-391"><a href="#cb9-391" aria-hidden="true" tabindex="-1"></a>  <span class="at">title     =</span> <span class="st">&quot;Distancia Continua a Cuerpos de Agua (metros)&quot;</span>,</span>
-<span id="cb9-392"><a href="#cb9-392" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette   =</span> <span class="st">&quot;magma&quot;</span></span>
-<span id="cb9-393"><a href="#cb9-393" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-394"><a href="#cb9-394" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-395"><a href="#cb9-395" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. Resumen ejecutivo integrado con proximidad de viviendas exportado a Excel</span></span>
-<span id="cb9-396"><a href="#cb9-396" aria-hidden="true" tabindex="-1"></a>houses_exec_summary <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
-<span id="cb9-397"><a href="#cb9-397" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in        =</span> res_buffer<span class="sc">$</span>raster,</span>
-<span id="cb9-398"><a href="#cb9-398" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses_proximity =</span> water_proximity_sf,</span>
-<span id="cb9-399"><a href="#cb9-399" aria-hidden="true" tabindex="-1"></a>  <span class="at">by               =</span> <span class="st">&quot;general&quot;</span>,</span>
-<span id="cb9-400"><a href="#cb9-400" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx         =</span> <span class="st">&quot;salidas/Executive_Summary_Caso04_Viviendas_Proximidad.xlsx&quot;</span>,</span>
-<span id="cb9-401"><a href="#cb9-401" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size      =</span> <span class="dv">1000000</span>,</span>
-<span id="cb9-402"><a href="#cb9-402" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits           =</span> <span class="dv">3</span></span>
-<span id="cb9-403"><a href="#cb9-403" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-404"><a href="#cb9-404" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(houses_exec_summary)</span>
-<span id="cb9-405"><a href="#cb9-405" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-406"><a href="#cb9-406" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-407"><a href="#cb9-407" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-408"><a href="#cb9-408" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-409"><a href="#cb9-409" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Visualizador Interactivo Swipe (Deslizador Comparativo)</span></span>
-<span id="cb9-410"><a href="#cb9-410" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-411"><a href="#cb9-411" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Contrastar visualmente mediante una cortina deslizante interactiva (*swipe slider*) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (**NDVI**) frente a la máscara de sustrato expuesto (**Suelo Desnudo / Bare Soil**), o contra la cuadrícula de vigilancia.</span>
-<span id="cb9-412"><a href="#cb9-412" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-415"><a href="#cb9-415" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-416"><a href="#cb9-416" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: swipe-slider</span></span>
-<span id="cb9-417"><a href="#cb9-417" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-418"><a href="#cb9-418" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI</span></span>
-<span id="cb9-419"><a href="#cb9-419" aria-hidden="true" tabindex="-1"></a>r_soil <span class="ot">&lt;-</span> <span class="fu">d4h_bare_soil</span>(<span class="at">ndvi_raster =</span> r_ndvi, <span class="at">threshold =</span> <span class="fl">0.15</span>)</span>
-<span id="cb9-420"><a href="#cb9-420" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-421"><a href="#cb9-421" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
-<span id="cb9-422"><a href="#cb9-422" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
-<span id="cb9-423"><a href="#cb9-423" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
-<span id="cb9-424"><a href="#cb9-424" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
-<span id="cb9-425"><a href="#cb9-425" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-426"><a href="#cb9-426" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
-<span id="cb9-427"><a href="#cb9-427" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
-<span id="cb9-428"><a href="#cb9-428" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-429"><a href="#cb9-429" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-430"><a href="#cb9-430" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
-<span id="cb9-431"><a href="#cb9-431" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span>
-<span id="cb9-432"><a href="#cb9-432" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-433"><a href="#cb9-433" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Resumen de Salidas Generadas</span></span>
-<span id="cb9-437"><a href="#cb9-437" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a>Al completar la ejecución de este documento Quarto, encontrará en su carpeta <span class="in">`salidas/`</span>:</span>
-<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso01_Metricas.xlsx`</span>: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.</span>
-<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso02_Grids.xlsx`</span>: Estadísticas zonales detalladas por hexágono de 50 metros.</span>
-<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Agua_Edificaciones.xlsx`</span>: Cruce de conteo de casas, cuerpos de agua y priorización.</span>
-<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Composicion.xlsx`</span>: Desglose porcentual exacto por tipo de cobertura por cuadrícula.</span>
-<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`</span>: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.</span>
+<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a><span class="co"># Comparte automáticamente los mismos límites por defecto c(-0.1, 0.9)</span></span>
+<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a>m_ndvi <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> r_ndvi,</span>
+<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-171"><a href="#cb9-171" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;NDVI Interactivo&quot;</span></span>
+<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a>m_ndvi</span>
+<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Generación y exportación de resumen ejecutivo a Excel</span></span>
+<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a>exec_summary_case01 <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
+<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in   =</span> <span class="fu">list</span>(r_ndvi, r_ndwi),</span>
+<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a>  <span class="at">by          =</span> <span class="st">&quot;general&quot;</span>,</span>
+<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx    =</span> <span class="st">&quot;salidas/Executive_Summary_Caso01_Metricas.xlsx&quot;</span>,</span>
+<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">1000000</span>,</span>
+<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits      =</span> <span class="dv">3</span></span>
+<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(exec_summary_case01)</span>
+<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Caso 2: Cuadrículas de Vigilancia y Estadísticas Zonales</span></span>
+<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Particionar el área de vuelo del dron en una malla hexagonal operativa (50 m), extraer estadísticas zonales por celda, descartar celdas periféricas con cobertura de datos insuficiente (&lt; 50% de solapamiento con el ortomosaico) y colorear el mapa en función del promedio del índice biofísico (**NDVI medio**).</span>
+<span id="cb9-192"><a href="#cb9-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-195"><a href="#cb9-195" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-196"><a href="#cb9-196" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: caso-2-cuadriculas</span></span>
+<span id="cb9-197"><a href="#cb9-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-198"><a href="#cb9-198" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Generar cuadrícula hexagonal operativa de 50 metros</span></span>
+<span id="cb9-199"><a href="#cb9-199" aria-hidden="true" tabindex="-1"></a><span class="co"># Por defecto min_coverage_pct = 50 descarta celdas marginales que no tengan al menos 50% de datos</span></span>
+<span id="cb9-200"><a href="#cb9-200" aria-hidden="true" tabindex="-1"></a>grid_hex <span class="ot">&lt;-</span> <span class="fu">d4h_hex_grid</span>(<span class="at">aoi =</span> r_ndvi, <span class="at">cell_size =</span> <span class="dv">50</span>, <span class="at">min_coverage_pct =</span> <span class="dv">50</span>)</span>
+<span id="cb9-201"><a href="#cb9-201" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(grid_hex)</span>
+<span id="cb9-202"><a href="#cb9-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-203"><a href="#cb9-203" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Resumen ejecutivo zonal por cuadrícula (calcula momentos, proporciones y NDVI medio)</span></span>
+<span id="cb9-204"><a href="#cb9-204" aria-hidden="true" tabindex="-1"></a>grid_exec_summary <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
+<span id="cb9-205"><a href="#cb9-205" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in   =</span> r_ndvi,</span>
+<span id="cb9-206"><a href="#cb9-206" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid        =</span> grid_hex,</span>
+<span id="cb9-207"><a href="#cb9-207" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx    =</span> <span class="st">&quot;salidas/Executive_Summary_Caso02_Grids.xlsx&quot;</span>,</span>
+<span id="cb9-208"><a href="#cb9-208" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits      =</span> <span class="dv">3</span></span>
+<span id="cb9-209"><a href="#cb9-209" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-210"><a href="#cb9-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-211"><a href="#cb9-211" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Visualizar tabla de resultados</span></span>
+<span id="cb9-212"><a href="#cb9-212" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(grid_exec_summary<span class="sc">$</span>df[, <span class="fu">c</span>(<span class="st">&quot;grid_id&quot;</span>, <span class="st">&quot;area_m2&quot;</span>, <span class="st">&quot;pct_vegetation&quot;</span>, <span class="st">&quot;pct_bare_soil&quot;</span>, </span>
+<span id="cb9-213"><a href="#cb9-213" aria-hidden="true" tabindex="-1"></a>                              <span class="st">&quot;NDVI_mean&quot;</span>, <span class="st">&quot;NDVI_sd&quot;</span>, <span class="st">&quot;NDVI_median&quot;</span>, </span>
+<span id="cb9-214"><a href="#cb9-214" aria-hidden="true" tabindex="-1"></a>                              <span class="st">&quot;dominant_class&quot;</span>, <span class="st">&quot;surveillance_priority&quot;</span>)], <span class="dv">5</span>)</span>
+<span id="cb9-215"><a href="#cb9-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-216"><a href="#cb9-216" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Mapeo cartográfico estático coloreado por el promedio (NDVI_mean)</span></span>
+<span id="cb9-217"><a href="#cb9-217" aria-hidden="true" tabindex="-1"></a>p_grid <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-218"><a href="#cb9-218" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> grid_exec_summary,</span>
+<span id="cb9-219"><a href="#cb9-219" aria-hidden="true" tabindex="-1"></a>  <span class="at">zcol        =</span> <span class="st">&quot;NDVI_mean&quot;</span>,</span>
+<span id="cb9-220"><a href="#cb9-220" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb9-221"><a href="#cb9-221" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-222"><a href="#cb9-222" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Vigilancia Zonal: NDVI Promedio por Celda (50m)&quot;</span></span>
+<span id="cb9-223"><a href="#cb9-223" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-224"><a href="#cb9-224" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_grid)</span>
+<span id="cb9-225"><a href="#cb9-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-226"><a href="#cb9-226" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Exploración web interactiva coloreada por el promedio de cada celda</span></span>
+<span id="cb9-227"><a href="#cb9-227" aria-hidden="true" tabindex="-1"></a>m_grid <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-228"><a href="#cb9-228" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> grid_exec_summary,</span>
+<span id="cb9-229"><a href="#cb9-229" aria-hidden="true" tabindex="-1"></a>  <span class="at">zcol        =</span> <span class="st">&quot;NDVI_mean&quot;</span>,</span>
+<span id="cb9-230"><a href="#cb9-230" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-231"><a href="#cb9-231" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-232"><a href="#cb9-232" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Malla Hexagonal Interactiva: NDVI Promedio (50m)&quot;</span></span>
+<span id="cb9-233"><a href="#cb9-233" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-234"><a href="#cb9-234" aria-hidden="true" tabindex="-1"></a>m_grid</span>
+<span id="cb9-235"><a href="#cb9-235" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-236"><a href="#cb9-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-237"><a href="#cb9-237" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-238"><a href="#cb9-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-239"><a href="#cb9-239" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Caso 3: Segmentación de Agua, Edificaciones y Priorización</span></span>
+<span id="cb9-240"><a href="#cb9-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-241"><a href="#cb9-241" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Segmentar cuerpos de agua acumulada mediante umbrales espectrales, delinear huellas de viviendas de forma nativa e integrar ambas capas físicas en la cuadrícula de vigilancia para identificar zonas críticas.</span>
+<span id="cb9-242"><a href="#cb9-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-245"><a href="#cb9-245" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-246"><a href="#cb9-246" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: caso-3-segmentacion</span></span>
+<span id="cb9-247"><a href="#cb9-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-248"><a href="#cb9-248" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Segmentar cuerpos de agua superficiales (con filtro óptico anti-reflejos)</span></span>
+<span id="cb9-249"><a href="#cb9-249" aria-hidden="true" tabindex="-1"></a>water_sf <span class="ot">&lt;-</span> <span class="fu">d4h_segment_water</span>(</span>
+<span id="cb9-250"><a href="#cb9-250" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in            =</span> r_ndwi,</span>
+<span id="cb9-251"><a href="#cb9-251" aria-hidden="true" tabindex="-1"></a>  <span class="at">rgb_raster           =</span> path_rgb,</span>
+<span id="cb9-252"><a href="#cb9-252" aria-hidden="true" tabindex="-1"></a>  <span class="at">threshold            =</span> <span class="fl">0.0</span>,</span>
+<span id="cb9-253"><a href="#cb9-253" aria-hidden="true" tabindex="-1"></a>  <span class="at">is_ndwi              =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-254"><a href="#cb9-254" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_water_brightness =</span> <span class="fl">95.0</span>,</span>
+<span id="cb9-255"><a href="#cb9-255" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_area_m2          =</span> <span class="fl">2.0</span>,</span>
+<span id="cb9-256"><a href="#cb9-256" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_area_m2          =</span> <span class="fl">50000.0</span>,</span>
+<span id="cb9-257"><a href="#cb9-257" aria-hidden="true" tabindex="-1"></a>  <span class="at">method               =</span> <span class="st">&quot;spectral&quot;</span></span>
+<span id="cb9-258"><a href="#cb9-258" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-259"><a href="#cb9-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-260"><a href="#cb9-260" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Segmentar edificaciones mediante umbrales espectrales/ópticos nativos</span></span>
+<span id="cb9-261"><a href="#cb9-261" aria-hidden="true" tabindex="-1"></a>buildings_sf <span class="ot">&lt;-</span> <span class="fu">d4h_segment_buildings</span>(</span>
+<span id="cb9-262"><a href="#cb9-262" aria-hidden="true" tabindex="-1"></a>  <span class="at">rgb_raster     =</span> path_rgb,</span>
+<span id="cb9-263"><a href="#cb9-263" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_area_m2    =</span> <span class="fl">12.0</span>,</span>
+<span id="cb9-264"><a href="#cb9-264" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_area_m2    =</span> <span class="fl">600.0</span>,</span>
+<span id="cb9-265"><a href="#cb9-265" aria-hidden="true" tabindex="-1"></a>  <span class="at">method         =</span> <span class="st">&quot;spectral&quot;</span></span>
+<span id="cb9-266"><a href="#cb9-266" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-267"><a href="#cb9-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-268"><a href="#cb9-268" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Consolidar capas vectoriales físicas</span></span>
+<span id="cb9-269"><a href="#cb9-269" aria-hidden="true" tabindex="-1"></a>features_sf <span class="ot">&lt;-</span> <span class="fu">d4h_combine_features</span>(</span>
+<span id="cb9-270"><a href="#cb9-270" aria-hidden="true" tabindex="-1"></a>  <span class="at">water     =</span> water_sf,</span>
+<span id="cb9-271"><a href="#cb9-271" aria-hidden="true" tabindex="-1"></a>  <span class="at">buildings =</span> buildings_sf</span>
+<span id="cb9-272"><a href="#cb9-272" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-273"><a href="#cb9-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-274"><a href="#cb9-274" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Análisis zonal automático cruzando raster, cuadrícula y objetos vectoriales</span></span>
+<span id="cb9-275"><a href="#cb9-275" aria-hidden="true" tabindex="-1"></a>grid_analysis <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
+<span id="cb9-276"><a href="#cb9-276" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in =</span> r_ndvi,</span>
+<span id="cb9-277"><a href="#cb9-277" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid      =</span> grid_hex,</span>
+<span id="cb9-278"><a href="#cb9-278" aria-hidden="true" tabindex="-1"></a>  <span class="at">features  =</span> features_sf,</span>
+<span id="cb9-279"><a href="#cb9-279" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx  =</span> <span class="st">&quot;salidas/Executive_Summary_Caso03_Agua_Edificaciones.xlsx&quot;</span></span>
+<span id="cb9-280"><a href="#cb9-280" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-281"><a href="#cb9-281" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-282"><a href="#cb9-282" aria-hidden="true" tabindex="-1"></a><span class="co"># Vista previa de celdas con conteo y proporciones</span></span>
+<span id="cb9-283"><a href="#cb9-283" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(grid_analysis<span class="sc">$</span>df[, <span class="fu">c</span>(<span class="st">&quot;grid_id&quot;</span>, <span class="st">&quot;n_houses&quot;</span>, <span class="st">&quot;n_water_bodies&quot;</span>, <span class="st">&quot;pct_houses&quot;</span>, </span>
+<span id="cb9-284"><a href="#cb9-284" aria-hidden="true" tabindex="-1"></a>                          <span class="st">&quot;pct_water&quot;</span>, <span class="st">&quot;pct_vegetation&quot;</span>, <span class="st">&quot;pct_bare_soil&quot;</span>, </span>
+<span id="cb9-285"><a href="#cb9-285" aria-hidden="true" tabindex="-1"></a>                          <span class="st">&quot;dominant_class&quot;</span>, <span class="st">&quot;surveillance_priority&quot;</span>)], <span class="dv">5</span>)</span>
+<span id="cb9-286"><a href="#cb9-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-287"><a href="#cb9-287" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Mapeo cartográfico de zonificación y estratificación de riesgo</span></span>
+<span id="cb9-288"><a href="#cb9-288" aria-hidden="true" tabindex="-1"></a>p_surveillance <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-289"><a href="#cb9-289" aria-hidden="true" tabindex="-1"></a>  <span class="at">x        =</span> grid_analysis,</span>
+<span id="cb9-290"><a href="#cb9-290" aria-hidden="true" tabindex="-1"></a>  <span class="at">zcol     =</span> <span class="st">&quot;surveillance_priority&quot;</span>,</span>
+<span id="cb9-291"><a href="#cb9-291" aria-hidden="true" tabindex="-1"></a>  <span class="at">features =</span> features_sf,</span>
+<span id="cb9-292"><a href="#cb9-292" aria-hidden="true" tabindex="-1"></a>  <span class="at">ortho    =</span> path_rgb,</span>
+<span id="cb9-293"><a href="#cb9-293" aria-hidden="true" tabindex="-1"></a>  <span class="at">title    =</span> <span class="st">&quot;Estratificación Operativa de Vigilancia Entomológica&quot;</span></span>
+<span id="cb9-294"><a href="#cb9-294" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-295"><a href="#cb9-295" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_surveillance)</span>
+<span id="cb9-296"><a href="#cb9-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-297"><a href="#cb9-297" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Desglose composicional de coberturas por cuadrícula</span></span>
+<span id="cb9-298"><a href="#cb9-298" aria-hidden="true" tabindex="-1"></a>grid_composition <span class="ot">&lt;-</span> <span class="fu">d4h_grid_composition</span>(</span>
+<span id="cb9-299"><a href="#cb9-299" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid           =</span> grid_hex,</span>
+<span id="cb9-300"><a href="#cb9-300" aria-hidden="true" tabindex="-1"></a>  <span class="at">water          =</span> water_sf,</span>
+<span id="cb9-301"><a href="#cb9-301" aria-hidden="true" tabindex="-1"></a>  <span class="at">buildings      =</span> buildings_sf,</span>
+<span id="cb9-302"><a href="#cb9-302" aria-hidden="true" tabindex="-1"></a>  <span class="at">ndvi_raster    =</span> r_ndvi,</span>
+<span id="cb9-303"><a href="#cb9-303" aria-hidden="true" tabindex="-1"></a>  <span class="at">veg_threshold  =</span> <span class="fl">0.30</span>,</span>
+<span id="cb9-304"><a href="#cb9-304" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_threshold =</span> <span class="fl">0.15</span>,</span>
+<span id="cb9-305"><a href="#cb9-305" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx       =</span> <span class="st">&quot;salidas/Executive_Summary_Caso03_Composicion.xlsx&quot;</span></span>
+<span id="cb9-306"><a href="#cb9-306" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-307"><a href="#cb9-307" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>(grid_composition), <span class="dv">5</span>)</span>
+<span id="cb9-308"><a href="#cb9-308" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-309"><a href="#cb9-309" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-310"><a href="#cb9-310" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-311"><a href="#cb9-311" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-312"><a href="#cb9-312" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Caso 4: Puntos GPS de Viviendas, Buffers y Distancia al Agua</span></span>
+<span id="cb9-313"><a href="#cb9-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-314"><a href="#cb9-314" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Analizar buffers focales peri-domiciliarios (radio de vuelo vectorial de 150 m) alrededor de viviendas georreferenciadas, calcular la distancia mínima a fuentes de agua y plotear la cartografía epidemiológica integrada: ortomosaico de fondo, buffers delimitados con línea punteada, NDVI focal y **las viviendas coloreadas según su estrato de prioridad epidemiológica** (Crítico &lt;50m, Alto 50-100m, Moderado 100-200m, Bajo &gt;200m).</span>
+<span id="cb9-315"><a href="#cb9-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-318"><a href="#cb9-318" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-319"><a href="#cb9-319" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: caso-4-viviendas-buffers</span></span>
+<span id="cb9-320"><a href="#cb9-320" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-321"><a href="#cb9-321" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Análisis focal con buffer de 150 metros (3 celdas de 50m)</span></span>
+<span id="cb9-322"><a href="#cb9-322" aria-hidden="true" tabindex="-1"></a>res_buffer <span class="ot">&lt;-</span> <span class="fu">d4h_indicator_buffer</span>(</span>
+<span id="cb9-323"><a href="#cb9-323" aria-hidden="true" tabindex="-1"></a>  <span class="at">indicator        =</span> <span class="st">&quot;NDVI&quot;</span>,</span>
+<span id="cb9-324"><a href="#cb9-324" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses           =</span> houses_file,</span>
+<span id="cb9-325"><a href="#cb9-325" aria-hidden="true" tabindex="-1"></a>  <span class="at">radius           =</span> <span class="dv">3</span>,             <span class="co"># 3 celdas de radio</span></span>
+<span id="cb9-326"><a href="#cb9-326" aria-hidden="true" tabindex="-1"></a>  <span class="at">cell_size        =</span> <span class="dv">50</span>,            <span class="co"># 50m de celda -&gt; 150m de radio</span></span>
+<span id="cb9-327"><a href="#cb9-327" aria-hidden="true" tabindex="-1"></a>  <span class="at">radius_in_meters =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb9-328"><a href="#cb9-328" aria-hidden="true" tabindex="-1"></a>  <span class="at">nir              =</span> path_nir,</span>
+<span id="cb9-329"><a href="#cb9-329" aria-hidden="true" tabindex="-1"></a>  <span class="at">red              =</span> path_r,</span>
+<span id="cb9-330"><a href="#cb9-330" aria-hidden="true" tabindex="-1"></a>  <span class="at">square           =</span> <span class="cn">FALSE</span>,         <span class="co"># Malla hexagonal dentro del buffer</span></span>
+<span id="cb9-331"><a href="#cb9-331" aria-hidden="true" tabindex="-1"></a>  <span class="at">mask_outside     =</span> <span class="cn">TRUE</span>,          <span class="co"># Enmascara el exterior no focal</span></span>
+<span id="cb9-332"><a href="#cb9-332" aria-hidden="true" tabindex="-1"></a>  <span class="at">house_color      =</span> <span class="st">&quot;red&quot;</span>,</span>
+<span id="cb9-333"><a href="#cb9-333" aria-hidden="true" tabindex="-1"></a>  <span class="at">house_size       =</span> <span class="fl">2.5</span>,</span>
+<span id="cb9-334"><a href="#cb9-334" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette          =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-335"><a href="#cb9-335" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits           =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.9</span>),</span>
+<span id="cb9-336"><a href="#cb9-336" aria-hidden="true" tabindex="-1"></a>  <span class="at">title            =</span> <span class="st">&quot;Radio de Vuelo Vectorial (150m) - NDVI Focal Peri-domiciliario&quot;</span>,</span>
+<span id="cb9-337"><a href="#cb9-337" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot             =</span> <span class="cn">FALSE</span>          <span class="co"># Generaremos el ploteo integrado abajo</span></span>
+<span id="cb9-338"><a href="#cb9-338" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-339"><a href="#cb9-339" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-340"><a href="#cb9-340" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Extraer casas georreferenciadas desde el resultado</span></span>
+<span id="cb9-341"><a href="#cb9-341" aria-hidden="true" tabindex="-1"></a>casas_sf <span class="ot">&lt;-</span> res_buffer<span class="sc">$</span>houses</span>
+<span id="cb9-342"><a href="#cb9-342" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-343"><a href="#cb9-343" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Modelado de distancia mínima euclidiana al agua y niveles de prioridad/proximidad</span></span>
+<span id="cb9-344"><a href="#cb9-344" aria-hidden="true" tabindex="-1"></a>water_proximity_sf <span class="ot">&lt;-</span> <span class="fu">d4h_distance_to_water</span>(</span>
+<span id="cb9-345"><a href="#cb9-345" aria-hidden="true" tabindex="-1"></a>  <span class="at">buildings        =</span> casas_sf,</span>
+<span id="cb9-346"><a href="#cb9-346" aria-hidden="true" tabindex="-1"></a>  <span class="at">sources          =</span> water_sf,</span>
+<span id="cb9-347"><a href="#cb9-347" aria-hidden="true" tabindex="-1"></a>  <span class="at">decay_lambda     =</span> <span class="fl">100.0</span>,         <span class="co"># Radio característico de dispersión (100 m)</span></span>
+<span id="cb9-348"><a href="#cb9-348" aria-hidden="true" tabindex="-1"></a>  <span class="at">buffer_breaks    =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>),</span>
+<span id="cb9-349"><a href="#cb9-349" aria-hidden="true" tabindex="-1"></a>  <span class="at">proximity_labels =</span> <span class="fu">c</span>(<span class="st">&quot;Critical (&lt;50m)&quot;</span>, </span>
+<span id="cb9-350"><a href="#cb9-350" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;High (50-100m)&quot;</span>, </span>
+<span id="cb9-351"><a href="#cb9-351" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;Moderate (100-200m)&quot;</span>, </span>
+<span id="cb9-352"><a href="#cb9-352" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;Low (&gt;200m)&quot;</span>)</span>
+<span id="cb9-353"><a href="#cb9-353" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-354"><a href="#cb9-354" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-355"><a href="#cb9-355" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">as.data.frame</span>(water_proximity_sf[, <span class="fu">c</span>(<span class="st">&quot;dist_water_m&quot;</span>, <span class="st">&quot;nearest_water_id&quot;</span>, </span>
+<span id="cb9-356"><a href="#cb9-356" aria-hidden="true" tabindex="-1"></a>                                          <span class="st">&quot;proximity_score&quot;</span>, <span class="st">&quot;proximity_level&quot;</span>)]))</span>
+<span id="cb9-357"><a href="#cb9-357" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-358"><a href="#cb9-358" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Cartografía Integrada de Prioridad Epidemiológica:</span></span>
+<span id="cb9-359"><a href="#cb9-359" aria-hidden="true" tabindex="-1"></a><span class="co"># Ortomosaico base + NDVI focal en buffers + Viviendas coloreadas por nivel de riesgo</span></span>
+<span id="cb9-360"><a href="#cb9-360" aria-hidden="true" tabindex="-1"></a>p_case4 <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-361"><a href="#cb9-361" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> <span class="fu">list</span>(</span>
+<span id="cb9-362"><a href="#cb9-362" aria-hidden="true" tabindex="-1"></a>    <span class="at">raster =</span> res_buffer<span class="sc">$</span>raster,</span>
+<span id="cb9-363"><a href="#cb9-363" aria-hidden="true" tabindex="-1"></a>    <span class="at">buffer =</span> res_buffer<span class="sc">$</span>buffer</span>
+<span id="cb9-364"><a href="#cb9-364" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb9-365"><a href="#cb9-365" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses      =</span> water_proximity_sf, <span class="co"># Casas con estratificación de prioridad</span></span>
+<span id="cb9-366"><a href="#cb9-366" aria-hidden="true" tabindex="-1"></a>  <span class="at">ortho       =</span> path_rgb,           <span class="co"># Ortomosaico de alta resolución debajo</span></span>
+<span id="cb9-367"><a href="#cb9-367" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits      =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">0.9</span>),</span>
+<span id="cb9-368"><a href="#cb9-368" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette     =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-369"><a href="#cb9-369" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Prioridad Epidemiológica y Buffer Focal Peri-domiciliario (150m)&quot;</span>,</span>
+<span id="cb9-370"><a href="#cb9-370" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">FALSE</span></span>
+<span id="cb9-371"><a href="#cb9-371" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-372"><a href="#cb9-372" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_case4)</span>
+<span id="cb9-373"><a href="#cb9-373" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-374"><a href="#cb9-374" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Exploración web interactiva con Mapview / Leaflet</span></span>
+<span id="cb9-375"><a href="#cb9-375" aria-hidden="true" tabindex="-1"></a>m_case4 <span class="ot">&lt;-</span> <span class="fu">d4h_plot</span>(</span>
+<span id="cb9-376"><a href="#cb9-376" aria-hidden="true" tabindex="-1"></a>  <span class="at">x           =</span> res_buffer<span class="sc">$</span>raster,</span>
+<span id="cb9-377"><a href="#cb9-377" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses      =</span> water_proximity_sf,</span>
+<span id="cb9-378"><a href="#cb9-378" aria-hidden="true" tabindex="-1"></a>  <span class="at">water       =</span> water_sf,</span>
+<span id="cb9-379"><a href="#cb9-379" aria-hidden="true" tabindex="-1"></a>  <span class="at">interactive =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-380"><a href="#cb9-380" aria-hidden="true" tabindex="-1"></a>  <span class="at">title       =</span> <span class="st">&quot;Mapa Interactivo de Exposición y Proximidad al Agua&quot;</span></span>
+<span id="cb9-381"><a href="#cb9-381" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-382"><a href="#cb9-382" aria-hidden="true" tabindex="-1"></a>m_case4</span>
+<span id="cb9-383"><a href="#cb9-383" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-384"><a href="#cb9-384" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Generación de superficie continua de distancia al agua (Heatmap raster)</span></span>
+<span id="cb9-385"><a href="#cb9-385" aria-hidden="true" tabindex="-1"></a>r_dist_water <span class="ot">&lt;-</span> <span class="fu">d4h_raster_distance</span>(</span>
+<span id="cb9-386"><a href="#cb9-386" aria-hidden="true" tabindex="-1"></a>  <span class="at">sources    =</span> water_sf,</span>
+<span id="cb9-387"><a href="#cb9-387" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_ref =</span> r_ndwi</span>
+<span id="cb9-388"><a href="#cb9-388" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-389"><a href="#cb9-389" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-390"><a href="#cb9-390" aria-hidden="true" tabindex="-1"></a><span class="fu">d4h_plot</span>(</span>
+<span id="cb9-391"><a href="#cb9-391" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in =</span> r_dist_water,</span>
+<span id="cb9-392"><a href="#cb9-392" aria-hidden="true" tabindex="-1"></a>  <span class="at">title     =</span> <span class="st">&quot;Distancia Continua a Cuerpos de Agua (metros)&quot;</span>,</span>
+<span id="cb9-393"><a href="#cb9-393" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette   =</span> <span class="st">&quot;magma&quot;</span></span>
+<span id="cb9-394"><a href="#cb9-394" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-395"><a href="#cb9-395" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-396"><a href="#cb9-396" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. Resumen ejecutivo integrado con proximidad de viviendas exportado a Excel</span></span>
+<span id="cb9-397"><a href="#cb9-397" aria-hidden="true" tabindex="-1"></a>houses_exec_summary <span class="ot">&lt;-</span> <span class="fu">d4h_executive_summary</span>(</span>
+<span id="cb9-398"><a href="#cb9-398" aria-hidden="true" tabindex="-1"></a>  <span class="at">raster_in        =</span> res_buffer<span class="sc">$</span>raster,</span>
+<span id="cb9-399"><a href="#cb9-399" aria-hidden="true" tabindex="-1"></a>  <span class="at">houses_proximity =</span> water_proximity_sf,</span>
+<span id="cb9-400"><a href="#cb9-400" aria-hidden="true" tabindex="-1"></a>  <span class="at">by               =</span> <span class="st">&quot;general&quot;</span>,</span>
+<span id="cb9-401"><a href="#cb9-401" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_xlsx         =</span> <span class="st">&quot;salidas/Executive_Summary_Caso04_Viviendas_Proximidad.xlsx&quot;</span>,</span>
+<span id="cb9-402"><a href="#cb9-402" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size      =</span> <span class="dv">1000000</span>,</span>
+<span id="cb9-403"><a href="#cb9-403" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits           =</span> <span class="dv">3</span></span>
+<span id="cb9-404"><a href="#cb9-404" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-405"><a href="#cb9-405" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(houses_exec_summary)</span>
+<span id="cb9-406"><a href="#cb9-406" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-407"><a href="#cb9-407" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-408"><a href="#cb9-408" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-409"><a href="#cb9-409" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-410"><a href="#cb9-410" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Visualizador Interactivo Swipe (Deslizador Comparativo)</span></span>
+<span id="cb9-411"><a href="#cb9-411" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-412"><a href="#cb9-412" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Contrastar visualmente mediante una cortina deslizante interactiva (*swipe slider*) dos capas derivadas del dron: por ejemplo, la cobertura de vegetación (**NDVI**) frente a la máscara de sustrato expuesto (**Suelo Desnudo / Bare Soil**), o contra la cuadrícula de vigilancia.</span>
+<span id="cb9-413"><a href="#cb9-413" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-416"><a href="#cb9-416" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-417"><a href="#cb9-417" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: swipe-slider</span></span>
+<span id="cb9-418"><a href="#cb9-418" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-419"><a href="#cb9-419" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Generar capa binaria/máscara de Suelo Desnudo a partir de NDVI</span></span>
+<span id="cb9-420"><a href="#cb9-420" aria-hidden="true" tabindex="-1"></a>r_soil <span class="ot">&lt;-</span> <span class="fu">d4h_bare_soil</span>(<span class="at">ndvi_raster =</span> r_ndvi, <span class="at">threshold =</span> <span class="fl">0.15</span>)</span>
+<span id="cb9-421"><a href="#cb9-421" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-422"><a href="#cb9-422" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
+<span id="cb9-423"><a href="#cb9-423" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
+<span id="cb9-424"><a href="#cb9-424" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
+<span id="cb9-425"><a href="#cb9-425" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
+<span id="cb9-426"><a href="#cb9-426" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-427"><a href="#cb9-427" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
+<span id="cb9-428"><a href="#cb9-428" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-429"><a href="#cb9-429" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-430"><a href="#cb9-430" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-431"><a href="#cb9-431" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
+<span id="cb9-432"><a href="#cb9-432" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span>
+<span id="cb9-433"><a href="#cb9-433" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-437"><a href="#cb9-437" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Resumen de Salidas Generadas</span></span>
+<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a>Al completar la ejecución de este documento Quarto, encontrará en su carpeta <span class="in">`salidas/`</span>:</span>
+<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso01_Metricas.xlsx`</span>: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.</span>
+<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso02_Grids.xlsx`</span>: Estadísticas zonales detalladas por hexágono de 50 metros.</span>
+<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Agua_Edificaciones.xlsx`</span>: Cruce de conteo de casas, cuerpos de agua y priorización.</span>
+<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Composicion.xlsx`</span>: Desglose porcentual exacto por tipo de cobertura por cuadrícula.</span>
+<span id="cb9-444"><a href="#cb9-444" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`</span>: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
