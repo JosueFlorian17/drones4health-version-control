@@ -179,21 +179,20 @@ print(exec_summary_case01)
 
 ## 2. Caso 2: Cuadrículas de Vigilancia y Estadísticas Zonales
 
-**Objetivo:** Particionar el área de vuelo del dron en una malla hexagonal operativa (50 m), extraer estadísticas zonales por celda y clasificar la prioridad de vigilancia.
+**Objetivo:** Particionar el área de vuelo del dron en una malla hexagonal operativa (50 m), extraer estadísticas zonales por celda, descartar celdas periféricas con cobertura de datos insuficiente (< 50% de solapamiento con el ortomosaico) y colorear el mapa en función del promedio del índice biofísico (**NDVI medio**).
 
 ```{r}
 #| label: caso-2-cuadriculas
 
 # 1. Generar cuadrícula hexagonal operativa de 50 metros
-grid_hex <- d4h_hex_grid(aoi = r_ndvi, cell_size = 50)
+# Por defecto min_coverage_pct = 50 descarta celdas marginales que no tengan al menos 50% de datos
+grid_hex <- d4h_hex_grid(aoi = r_ndvi, cell_size = 50, min_coverage_pct = 50)
 head(grid_hex)
 
-# 2. Resumen ejecutivo zonal por cuadrícula (calcula momentos, proporciones y prioridades)
+# 2. Resumen ejecutivo zonal por cuadrícula (calcula momentos, proporciones y NDVI medio)
 grid_exec_summary <- d4h_executive_summary(
   raster_in   = r_ndvi,
-  by          = "grid",
-  cell_size   = 50,
-  square      = FALSE,
+  grid        = grid_hex,
   out_xlsx    = "salidas/Executive_Summary_Caso02_Grids.xlsx",
   digits      = 3
 )
@@ -203,21 +202,23 @@ head(grid_exec_summary$df[, c("grid_id", "area_m2", "pct_vegetation", "pct_bare_
                               "NDVI_mean", "NDVI_sd", "NDVI_median", 
                               "dominant_class", "surveillance_priority")], 5)
 
-# 4. Mapeo cartográfico estático de la cuadrícula
+# 4. Mapeo cartográfico estático coloreado por el promedio (NDVI_mean)
 p_grid <- d4h_plot(
   x           = grid_exec_summary,
+  zcol        = "NDVI_mean",
   interactive = FALSE,
   palette     = "viridis",
-  title       = "Malla Hexagonal de Vigilancia Vectorial (50m)"
+  title       = "Vigilancia Zonal: NDVI Promedio por Celda (50m)"
 )
 print(p_grid)
 
-# 5. Exploración web interactiva
+# 5. Exploración web interactiva coloreada por el promedio de cada celda
 m_grid <- d4h_plot(
   x           = grid_exec_summary,
+  zcol        = "NDVI_mean",
   interactive = TRUE,
   palette     = "viridis",
-  title       = "Malla Hexagonal Interactiva (50m)"
+  title       = "Malla Hexagonal Interactiva: NDVI Promedio (50m)"
 )
 m_grid
 ```
@@ -297,7 +298,7 @@ head(sf::st_drop_geometry(grid_composition), 5)
 
 ## 4. Caso 4: Puntos GPS de Viviendas, Buffers y Distancia al Agua
 
-**Objetivo:** Analizar buffers focales peri-domiciliarios (radio de vuelo vectorial de 150 m) alrededor de viviendas georreferenciadas, modelar la distancia mínima a criaderos acuáticos y calcular el puntaje de proximidad exponencial $e^{-d/\lambda}$.
+**Objetivo:** Analizar buffers focales peri-domiciliarios (radio de vuelo vectorial de 150 m) alrededor de viviendas georreferenciadas, calcular la distancia mínima a fuentes de agua y plotear la cartografía epidemiológica integrada: ortomosaico de fondo, buffers delimitados con línea punteada, NDVI focal y **las viviendas coloreadas según su estrato de prioridad epidemiológica** (Crítico <50m, Alto 50-100m, Moderado 100-200m, Bajo >200m).
 
 ```{r}
 #| label: caso-4-viviendas-buffers
@@ -318,28 +319,54 @@ res_buffer <- d4h_indicator_buffer(
   palette          = "viridis",
   limits           = c(0.1, 0.9),
   title            = "Radio de Vuelo Vectorial (150m) - NDVI Focal Peri-domiciliario",
-  plot             = TRUE
+  plot             = FALSE          # Generaremos el ploteo integrado abajo
 )
 
 # 2. Extraer casas georreferenciadas desde el resultado
 casas_sf <- res_buffer$houses
 
-# 3. Modelado de distancia mínima euclidiana al agua y niveles de proximidad
+# 3. Modelado de distancia mínima euclidiana al agua y niveles de prioridad/proximidad
 water_proximity_sf <- d4h_distance_to_water(
   buildings        = casas_sf,
   sources          = water_sf,
   decay_lambda     = 100.0,         # Radio característico de dispersión (100 m)
   buffer_breaks    = c(50, 100, 200),
-  proximity_labels = c("Proximidad Inmediata (<50m)", 
-                       "Proximidad Alta (50-100m)", 
-                       "Proximidad Moderada (100-200m)", 
-                       "Distal (>200m)")
+  proximity_labels = c("Critical (<50m)", 
+                       "High (50-100m)", 
+                       "Moderate (100-200m)", 
+                       "Low (>200m)")
 )
 
 head(as.data.frame(water_proximity_sf[, c("dist_water_m", "nearest_water_id", 
                                           "proximity_score", "proximity_level")]))
 
-# 4. Generación de superficie continua de distancia al agua (Heatmap raster)
+# 4. Cartografía Integrada de Prioridad Epidemiológica:
+# Ortomosaico base + NDVI focal en buffers + Viviendas coloreadas por nivel de riesgo
+p_case4 <- d4h_plot(
+  x           = list(
+    raster = res_buffer$raster,
+    buffer = res_buffer$buffer
+  ),
+  houses      = water_proximity_sf, # Casas con estratificación de prioridad
+  ortho       = path_rgb,           # Ortomosaico de alta resolución debajo
+  limits      = c(-0.5, 0.9),
+  palette     = "viridis",
+  title       = "Prioridad Epidemiológica y Buffer Focal Peri-domiciliario (150m)",
+  interactive = FALSE
+)
+print(p_case4)
+
+# 5. Exploración web interactiva con Mapview / Leaflet
+m_case4 <- d4h_plot(
+  x           = res_buffer$raster,
+  houses      = water_proximity_sf,
+  water       = water_sf,
+  interactive = TRUE,
+  title       = "Mapa Interactivo de Exposición y Proximidad al Agua"
+)
+m_case4
+
+# 6. Generación de superficie continua de distancia al agua (Heatmap raster)
 r_dist_water <- d4h_raster_distance(
   sources    = water_sf,
   raster_ref = r_ndwi
@@ -351,13 +378,17 @@ d4h_plot(
   palette   = "magma"
 )
 
-# 5. Resumen ejecutivo integrado con proximidad de viviendas exportado a Excel
+# 7. Resumen ejecutivo integrado con proximidad de viviendas exportado a Excel
 houses_exec_summary <- d4h_executive_summary(
   raster_in        = res_buffer$raster,
   houses_proximity = water_proximity_sf,
   by               = "general",
   out_xlsx         = "salidas/Executive_Summary_Caso04_Viviendas_Proximidad.xlsx",
   sample_size      = 1000000,
+  digits           = 3
+)
+print(houses_exec_summary)
+```
   digits           = 3
 )
 print(houses_exec_summary)

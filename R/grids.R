@@ -34,6 +34,7 @@ d4h_summarize_grid <- function(raster_in, cell_size = 20, square = TRUE, discard
 #' @param n_cells Numeric / Integer (optional). Desired total number of grid cells distributed across the AOI footprint.
 #' @param square Logical. If TRUE, creates square cells; if FALSE, creates regular hexagonal cells (default: FALSE).
 #' @param clip_to_footprint Logical. If TRUE (default), restricts grid cells strictly to the valid non-NA flight footprint of the input raster or polygon boundaries.
+#' @param min_coverage_pct Numeric (optional). Minimum percentage of valid raster/footprint area (0-100) that a cell must overlap to be retained (default: 50). Cells with less than this overlap (e.g., border cells with only a few isolated pixels) are excluded.
 #' @param as_sf Logical. If TRUE (default), returns an \code{sf} object; if FALSE, returns a \code{terra::SpatVector}.
 #' @return An \code{sf} or \code{SpatVector} containing the grid polygons with unique IDs (\code{grid_id}) and individual cell area (\code{area_m2}).
 #' @references
@@ -64,6 +65,7 @@ d4h_make_grid <- function(aoi,
                           n_cells = NULL,
                           square = FALSE,
                           clip_to_footprint = TRUE,
+                          min_coverage_pct = 50,
                           as_sf = TRUE) {
   # 1. Validate mutually exclusive sizing parameters
   modes <- c(
@@ -141,8 +143,34 @@ d4h_make_grid <- function(aoi,
   grid_sf <- sf::st_sf(geometry = grid_raw)
 
   if (isTRUE(clip_to_footprint) && !is.null(boundary_sf)) {
-    inter <- sf::st_intersects(grid_sf, boundary_sf, sparse = FALSE)
-    keep <- apply(inter, 1, any)
+    min_cov <- if (is.null(min_coverage_pct) || is.na(min_coverage_pct)) 0 else as.numeric(min_coverage_pct)
+    if (min_cov > 0) {
+      grid_area_each <- as.numeric(sf::st_area(grid_sf))
+      suppressWarnings({
+        inter_geom <- sf::st_intersection(grid_sf, sf::st_union(boundary_sf))
+      })
+      if (nrow(inter_geom) > 0) {
+        inter_area <- as.numeric(sf::st_area(inter_geom))
+        # Match back by row/index
+        matched_cov <- numeric(nrow(grid_sf))
+        # st_intersection maintains original row positions or attributes
+        if ("geometry" %in% names(inter_geom)) {
+          orig_matches <- sf::st_intersects(inter_geom, grid_sf)
+          for (ii in seq_len(nrow(inter_geom))) {
+            target_cell <- orig_matches[[ii]][1]
+            if (!is.na(target_cell)) {
+              matched_cov[target_cell] <- (inter_area[ii] / grid_area_each[target_cell]) * 100
+            }
+          }
+        }
+        keep <- matched_cov >= min_cov
+      } else {
+        keep <- rep(FALSE, nrow(grid_sf))
+      }
+    } else {
+      inter <- sf::st_intersects(grid_sf, boundary_sf, sparse = FALSE)
+      keep <- apply(inter, 1, any)
+    }
     grid_sf <- grid_sf[keep, ]
   }
 
@@ -180,6 +208,7 @@ d4h_make_grid <- function(aoi,
 #' @param area_m2 Numeric (optional). Target cell area in square meters.
 #' @param n_cells Numeric / Integer (optional). Desired total number of grid cells across the AOI.
 #' @param clip_to_footprint Logical. If TRUE (default), restricts grid cells strictly to the valid non-NA flight footprint of the input raster or polygon boundaries.
+#' @param min_coverage_pct Numeric (optional). Minimum percentage of valid raster/footprint area (0-100) that a cell must overlap to be retained (default: 50). Cells with less than this overlap (e.g., border cells with only a few isolated pixels) are excluded.
 #' @param as_sf Logical. If TRUE (default), returns an \code{sf} object; if FALSE, returns a \code{terra::SpatVector}.
 #' @return An \code{sf} or \code{SpatVector} containing the hexagonal grid polygons with unique IDs (\code{grid_id}).
 #' @references
@@ -204,6 +233,7 @@ d4h_hex_grid <- function(aoi,
                          area_m2 = NULL,
                          n_cells = NULL,
                          clip_to_footprint = TRUE,
+                         min_coverage_pct = 50,
                          as_sf = TRUE) {
   d4h_make_grid(
     aoi               = aoi,
@@ -212,6 +242,7 @@ d4h_hex_grid <- function(aoi,
     n_cells           = n_cells,
     square            = FALSE,
     clip_to_footprint = clip_to_footprint,
+    min_coverage_pct  = min_coverage_pct,
     as_sf             = as_sf
   )
 }

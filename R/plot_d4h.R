@@ -468,18 +468,18 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       sf_x <- if (inherits(x, "SpatVector")) sf::st_as_sf(x) else x
       fill_c <- if (!is.null(zcol)) {
         zcol
-      } else if ("surveillance_priority" %in% names(sf_x)) {
-        "surveillance_priority"
-      } else if ("proximity_level" %in% names(sf_x)) {
-        "proximity_level"
-      } else if ("risk_level" %in% names(sf_x)) {
-        "risk_level"
-      } else if ("proximity_score" %in% names(sf_x)) {
-        "proximity_score"
       } else {
         mean_cols <- grep("(_mean|_media)$", names(sf_x), value = TRUE)
         if (length(mean_cols) > 0) {
           mean_cols[1]
+        } else if ("surveillance_priority" %in% names(sf_x)) {
+          "surveillance_priority"
+        } else if ("proximity_level" %in% names(sf_x)) {
+          "proximity_level"
+        } else if ("risk_level" %in% names(sf_x)) {
+          "risk_level"
+        } else if ("proximity_score" %in% names(sf_x)) {
+          "proximity_score"
         } else {
           num_cols <- names(sf_x)[sapply(sf_x, is.numeric)]
           ign_cols <- c("id", "grid_id", "row", "col", "area_m2", "centroid_x", "centroid_y", "pixeles",
@@ -557,6 +557,20 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       stop("Package 'tidyterra' is required for static raster plotting with ggplot2.", call. = FALSE)
     }
 
+    # Underlay high-resolution orthomosaic beneath continuous raster if provided
+    if (!is.null(ortho)) {
+      r_ortho <- if (is.character(ortho)) terra::rast(ortho) else ortho
+      if (terra::ncell(r_ortho) > max_pixels) {
+        fact <- ceiling(sqrt(terra::ncell(r_ortho) / max_pixels))
+        r_ortho <- terra::aggregate(r_ortho, fact = fact, fun = "mean", na.rm = TRUE)
+      }
+      if (terra::nlyr(r_ortho) >= 3) {
+        p <- p + tidyterra::geom_spatraster_rgb(data = r_ortho, r = 1, g = 2, b = 3)
+      } else {
+        p <- p + tidyterra::geom_spatraster(data = r_ortho[[1]])
+      }
+    }
+
     # Case A: True/False Color RGB
     if (!is.null(rgb_bands) && length(rgb_bands) >= 3) {
       p <- p + tidyterra::geom_spatraster_rgb(data = x, r = rgb_bands[1], g = rgb_bands[2], b = rgb_bands[3])
@@ -623,18 +637,18 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
 
     fill_col <- if (!is.null(zcol)) {
       zcol
-    } else if ("surveillance_priority" %in% names(sf_obj)) {
-      "surveillance_priority"
-    } else if ("proximity_level" %in% names(sf_obj)) {
-      "proximity_level"
-    } else if ("risk_level" %in% names(sf_obj)) {
-      "risk_level"
-    } else if ("proximity_score" %in% names(sf_obj)) {
-      "proximity_score"
     } else {
       mean_cols <- grep("(_mean|_media)$", names(sf_obj), value = TRUE)
       if (length(mean_cols) > 0) {
         mean_cols[1]
+      } else if ("surveillance_priority" %in% names(sf_obj)) {
+        "surveillance_priority"
+      } else if ("proximity_level" %in% names(sf_obj)) {
+        "proximity_level"
+      } else if ("risk_level" %in% names(sf_obj)) {
+        "risk_level"
+      } else if ("proximity_score" %in% names(sf_obj)) {
+        "proximity_score"
       } else {
         num_cols <- names(sf_obj)[sapply(sf_obj, is.numeric)]
         ign_cols <- c("id", "grid_id", "row", "col", "area_m2", "centroid_x", "centroid_y", "pixeles",
@@ -756,7 +770,11 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
             "Moderate (100-200m)" = "#ffd166",
             "Moderado (100-200m)" = "#ffd166",
             "Low (>200m)"         = "#2b9348",
-            "Bajo (>200m)"        = "#2b9348"
+            "Bajo (>200m)"        = "#2b9348",
+            "Distal (>200m)"      = "#2b9348",
+            "Immediate Proximity (<50m)" = "#d90429",
+            "High Proximity (50-100m)" = "#f48c06",
+            "Moderate Proximity (100-200m)" = "#ffd166"
           ),
           drop = FALSE
         )
