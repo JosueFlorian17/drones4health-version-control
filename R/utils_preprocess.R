@@ -18,8 +18,11 @@ NULL
 
   layer <- x[[1]]
 
+  # Enmascarar ceros o valores típicos de nodata de fondo (p. ej. 65535 en 16-bit)
   if (mask_zeros) {
-    layer[layer <= 0] <- NA
+    layer[layer <= 0 | layer >= 65534] <- NA
+  } else {
+    layer[layer >= 65534] <- NA
   }
 
   layer

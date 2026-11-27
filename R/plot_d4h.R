@@ -608,22 +608,23 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       p <- p + tidyterra::geom_spatraster(data = r_work)
 
       if (palette == "viridis") {
-        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits)
+        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits, oob = scales::squish)
       } else if (palette == "magma") {
-        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "magma", na.value = "transparent", limits = limits)
+        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "magma", na.value = "transparent", limits = limits, oob = scales::squish)
       } else if (palette == "spectral") {
         p <- p + ggplot2::scale_fill_gradientn(
           name = var_name,
           colors = c("#9e0142", "#d53e4f", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#e6f598", "#abdda4", "#66c2a5", "#3288bd", "#5e4fa2"),
           na.value = "transparent",
-          limits = limits
+          limits = limits,
+          oob = scales::squish
         )
       } else if (palette == "terrain") {
-        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = grDevices::terrain.colors(10), na.value = "transparent", limits = limits)
+        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = grDevices::terrain.colors(10), na.value = "transparent", limits = limits, oob = scales::squish)
       } else if (is.character(palette) && length(palette) > 1) {
-        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = palette, na.value = "transparent", limits = limits)
+        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = palette, na.value = "transparent", limits = limits, oob = scales::squish)
       } else {
-        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits)
+        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits, oob = scales::squish)
       }
     }
 
@@ -714,14 +715,15 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
             colors = c("#d73027", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#d9ef8b", "#a6d96a", "#66bd63", "#1a9850", "#006837"),
             limits = if (!is.null(limits)) limits else c(-0.5, 1.0),
             breaks = c(-0.5, 0.0, 0.5, 1.0),
-            na.value = "transparent"
+            na.value = "transparent",
+            oob = scales::squish
           )
         } else if (palette %in% c("magma", "inferno", "plasma", "viridis", "cividis", "rocket", "mako", "turbo")) {
-          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = palette, na.value = "transparent", limits = limits)
+          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = palette, na.value = "transparent", limits = limits, oob = scales::squish)
         } else if (length(palette) > 1) {
-          p <- p + ggplot2::scale_fill_gradientn(name = legend_name, colors = palette, limits = limits, na.value = "transparent")
+          p <- p + ggplot2::scale_fill_gradientn(name = legend_name, colors = palette, limits = limits, na.value = "transparent", oob = scales::squish)
         } else {
-          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = "viridis", na.value = "transparent", limits = limits)
+          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = "viridis", na.value = "transparent", limits = limits, oob = scales::squish)
         }
       } else {
         p <- p +

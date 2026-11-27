@@ -93,9 +93,9 @@ d4h_make_grid <- function(aoi,
       r1 <- aoi[[1]]
       if (terra::ncell(r1) > 2000000) {
         fact <- ceiling(sqrt(terra::ncell(r1) / 500000))
-        r_mask <- terra::aggregate(r1, fact = fact, fun = function(v, ...) any(!is.na(v) & !is.nan(v) & v != 0))
+        r_mask <- terra::aggregate(r1, fact = fact, fun = function(v, ...) any(!is.na(v) & !is.nan(v) & v != 0 & v < 65534))
       } else {
-        r_mask <- !is.na(r1) & !is.nan(r1) & r1 != 0
+        r_mask <- !is.na(r1) & !is.nan(r1) & r1 != 0 & r1 < 65534
       }
       r_mask[r_mask == 0] <- NA
       poly <- terra::as.polygons(r_mask, dissolve = TRUE)
@@ -140,7 +140,7 @@ d4h_make_grid <- function(aoi,
 
   # 4. Generate spatial grid
   grid_raw <- sf::st_make_grid(boundary_sf, cellsize = target_d, square = square)
-  grid_sf <- sf::st_sf(geometry = grid_raw)
+  grid_sf <- sf::st_sf(cell_tmp_id = seq_along(grid_raw), geometry = grid_raw)
 
   if (isTRUE(clip_to_footprint) && !is.null(boundary_sf)) {
     min_cov <- if (is.null(min_coverage_pct) || is.na(min_coverage_pct)) 0 else as.numeric(min_coverage_pct)
@@ -151,17 +151,10 @@ d4h_make_grid <- function(aoi,
       })
       if (nrow(inter_geom) > 0) {
         inter_area <- as.numeric(sf::st_area(inter_geom))
-        # Match back by row/index
         matched_cov <- numeric(nrow(grid_sf))
-        # st_intersection maintains original row positions or attributes
-        if ("geometry" %in% names(inter_geom)) {
-          orig_matches <- sf::st_intersects(inter_geom, grid_sf)
-          for (ii in seq_len(nrow(inter_geom))) {
-            target_cell <- orig_matches[[ii]][1]
-            if (!is.na(target_cell)) {
-              matched_cov[target_cell] <- (inter_area[ii] / grid_area_each[target_cell]) * 100
-            }
-          }
+        cell_ids <- inter_geom[["cell_tmp_id"]]
+        if (!is.null(cell_ids)) {
+          matched_cov[cell_ids] <- (inter_area / grid_area_each[cell_ids]) * 100
         }
         keep <- matched_cov >= min_cov
       } else {
@@ -172,6 +165,7 @@ d4h_make_grid <- function(aoi,
       keep <- apply(inter, 1, any)
     }
     grid_sf <- grid_sf[keep, ]
+    grid_sf$cell_tmp_id <- NULL
   }
 
   prefix <- if (isTRUE(square)) "S" else "H"
