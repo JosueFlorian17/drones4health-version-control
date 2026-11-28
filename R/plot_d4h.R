@@ -443,6 +443,22 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
     x <- terra::rast(x)
   }
 
+  # Helper to compute aligned, nicely rounded breaks across static & interactive legends
+  .calc_shared_breaks <- function(lim, n = 5) {
+    if (is.null(lim) || length(lim) < 2) return(NULL)
+    b <- scales::breaks_extended(n = n)(lim)
+    b <- b[b >= lim[1] & b <= lim[2]]
+    if (length(b) < 2) b <- pretty(lim, n = n)
+    diffs <- round(diff(b), 6)
+    if (length(unique(diffs)) > 1) {
+      step <- min(diffs)
+      b <- seq(min(b), max(b), by = step)
+    }
+    b
+  }
+
+  shared_breaks <- if (!is.null(limits)) .calc_shared_breaks(limits, n = 5) else NULL
+
   # Submodo 2A: Interactivo para una sola capa (mapview)
   if (isTRUE(interactive)) {
     if (!requireNamespace("mapview", quietly = TRUE) || !requireNamespace("raster", quietly = TRUE)) {
@@ -467,6 +483,16 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       viridisLite::viridis
     }
 
+    col_name_leaflet <- if (palette %in% c("viridis", "magma", "inferno", "plasma", "cividis")) {
+      palette
+    } else if (tolower(palette) %in% c("spectral", "rdylgn")) {
+      c("#d73027", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#d9ef8b", "#a6d96a", "#66bd63", "#1a9850", "#006837")
+    } else if (is.character(palette) && length(palette) > 1) {
+      palette
+    } else {
+      "viridis"
+    }
+
     m <- if (inherits(x, "SpatRaster")) {
       r_work <- x[[1]]
       var_name <- if (!is.null(title)) title else names(r_work)[1]
@@ -483,8 +509,21 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       r_raster <- raster::raster(r_work)
       names(r_raster) <- gsub("[/\\\\:*?\"<>|]", "_", names(r_raster))
       if (!is.null(limits)) {
-        at_vals <- seq(limits[1], limits[2], length.out = 20)
-        mapview::mapview(r_raster, col.regions = col_fun, layer.name = var_name, at = at_vals, na.color = "transparent", map.types = clean_basemaps)
+        at_vals <- seq(limits[1], limits[2], length.out = 30)
+        mv <- mapview::mapview(r_raster, col.regions = col_fun, layer.name = var_name, at = at_vals, na.color = "transparent", legend = FALSE, map.types = clean_basemaps)
+        pal_rev <- leaflet::colorNumeric(col_name_leaflet, domain = limits, reverse = TRUE)
+        mv@map <- leaflet::addLegend(
+          mv@map,
+          pal = pal_rev,
+          values = limits,
+          bins = if (!is.null(shared_breaks)) shared_breaks else 5,
+          labFormat = leaflet::labelFormat(transform = function(val) sort(val, decreasing = TRUE)),
+          na.label = NULL,
+          title = var_name,
+          position = "topright",
+          opacity = 1
+        )
+        mv
       } else {
         mapview::mapview(r_raster, col.regions = col_fun, layer.name = var_name, na.color = "transparent", map.types = clean_basemaps)
       }
@@ -515,10 +554,23 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       }
 
       layer_lbl <- if (!is.null(title)) gsub("[/\\\\:*?\"<>|]", "_", title) else if (!is.null(fill_c)) fill_c else "Spatial_Layer"
-      at_vals <- if (!is.null(limits)) seq(limits[1], limits[2], length.out = 20) else NULL
+      at_vals <- if (!is.null(limits)) seq(limits[1], limits[2], length.out = 30) else NULL
       if (!is.null(fill_c) && !is.na(fill_c) && fill_c %in% names(sf_x)) {
         if (!is.null(at_vals) && is.numeric(sf_x[[fill_c]])) {
-          mapview::mapview(sf_x, zcol = fill_c, col.regions = col_fun, at = at_vals, alpha.regions = 0.65, layer.name = layer_lbl, map.types = clean_basemaps)
+          mv <- mapview::mapview(sf_x, zcol = fill_c, col.regions = col_fun, at = at_vals, alpha.regions = 0.65, layer.name = layer_lbl, legend = FALSE, map.types = clean_basemaps)
+          pal_rev <- leaflet::colorNumeric(col_name_leaflet, domain = limits, reverse = TRUE)
+          mv@map <- leaflet::addLegend(
+            mv@map,
+            pal = pal_rev,
+            values = limits,
+            bins = if (!is.null(shared_breaks)) shared_breaks else 5,
+            labFormat = leaflet::labelFormat(transform = function(val) sort(val, decreasing = TRUE)),
+            na.label = NULL,
+            title = layer_lbl,
+            position = "topright",
+            opacity = 1
+          )
+          mv
         } else {
           mapview::mapview(sf_x, zcol = fill_c, col.regions = col_fun, alpha.regions = 0.65, layer.name = layer_lbl, map.types = clean_basemaps)
         }
@@ -608,23 +660,24 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       p <- p + tidyterra::geom_spatraster(data = r_work)
 
       if (palette == "viridis") {
-        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits, oob = scales::squish)
+        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
       } else if (palette == "magma") {
-        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "magma", na.value = "transparent", limits = limits, oob = scales::squish)
+        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "magma", na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
       } else if (palette == "spectral") {
         p <- p + ggplot2::scale_fill_gradientn(
           name = var_name,
           colors = c("#9e0142", "#d53e4f", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#e6f598", "#abdda4", "#66c2a5", "#3288bd", "#5e4fa2"),
           na.value = "transparent",
           limits = limits,
+          breaks = shared_breaks,
           oob = scales::squish
         )
       } else if (palette == "terrain") {
-        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = grDevices::terrain.colors(10), na.value = "transparent", limits = limits, oob = scales::squish)
+        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = grDevices::terrain.colors(10), na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
       } else if (is.character(palette) && length(palette) > 1) {
-        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = palette, na.value = "transparent", limits = limits, oob = scales::squish)
+        p <- p + ggplot2::scale_fill_gradientn(name = var_name, colors = palette, na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
       } else {
-        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits, oob = scales::squish)
+        p <- p + ggplot2::scale_fill_viridis_c(name = var_name, option = "viridis", na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
       }
     }
 
@@ -714,16 +767,16 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
             name   = legend_name,
             colors = c("#d73027", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#d9ef8b", "#a6d96a", "#66bd63", "#1a9850", "#006837"),
             limits = if (!is.null(limits)) limits else c(-0.5, 1.0),
-            breaks = c(-0.5, 0.0, 0.5, 1.0),
+            breaks = if (!is.null(shared_breaks)) shared_breaks else c(-0.5, 0.0, 0.5, 1.0),
             na.value = "transparent",
             oob = scales::squish
           )
         } else if (palette %in% c("magma", "inferno", "plasma", "viridis", "cividis", "rocket", "mako", "turbo")) {
-          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = palette, na.value = "transparent", limits = limits, oob = scales::squish)
+          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = palette, na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
         } else if (length(palette) > 1) {
-          p <- p + ggplot2::scale_fill_gradientn(name = legend_name, colors = palette, limits = limits, na.value = "transparent", oob = scales::squish)
+          p <- p + ggplot2::scale_fill_gradientn(name = legend_name, colors = palette, limits = limits, breaks = shared_breaks, na.value = "transparent", oob = scales::squish)
         } else {
-          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = "viridis", na.value = "transparent", limits = limits, oob = scales::squish)
+          p <- p + ggplot2::scale_fill_viridis_c(name = legend_name, option = "viridis", na.value = "transparent", limits = limits, breaks = shared_breaks, oob = scales::squish)
         }
       } else {
         p <- p +
