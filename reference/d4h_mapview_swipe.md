@@ -58,14 +58,17 @@ d4h_mapview_swipe(
 - limits_x:
 
   Numeric vector c(min, max). Explicit color scale limits for layer x.
-  If NULL (default), robust 2%-98% quantiles are used for continuous
-  layers.
+  If NULL (default), automatically uses standardized bounds for
+  normalized indices (e.g. `c(-0.1, 0.9)` for NDVI/SAVI/NDRE,
+  `c(-0.5, 0.8)` for NDWI) or robust 2%-98% quantiles for other
+  continuous layers.
 
 - limits_y:
 
   Numeric vector c(min, max). Explicit color scale limits for layer y
-  (e.g., c(0, 0.8)). If NULL (default), robust 2%-98% quantiles are used
-  for continuous layers.
+  (e.g., c(0, 0.8)). If NULL (default), automatically uses standardized
+  bounds for normalized indices or robust 2%-98% quantiles for other
+  continuous layers.
 
 - max_pixels:
 
