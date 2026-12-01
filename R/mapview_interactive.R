@@ -6,8 +6,8 @@
 #' @param basemap Logical or character. If TRUE, includes satellite (Esri.WorldImagery) and OpenStreetMap base layers. If FALSE or NULL, disables the background map. You can also specify a provider tile name (default: TRUE).
 #' @param col_x Character or color vector. Color palette for layer x (default: "viridis"). Options include "viridis", "magma", "terrain", or custom color vectors like \code{"#2a9d8f"}.
 #' @param col_y Character or color vector. Color palette for layer y (default: "magma"). Options include "viridis", "magma", "terrain", or custom color vectors.
-#' @param limits_x Numeric vector c(min, max). Explicit color scale limits for layer x. If NULL (default), robust 2%-98% quantiles are used for continuous layers.
-#' @param limits_y Numeric vector c(min, max). Explicit color scale limits for layer y (e.g., c(0, 0.8)). If NULL (default), robust 2%-98% quantiles are used for continuous layers.
+#' @param limits_x Numeric vector c(min, max). Explicit color scale limits for layer x. If NULL (default), automatically uses standardized bounds for normalized indices (e.g. \code{c(-0.1, 0.9)} for NDVI/SAVI/NDRE, \code{c(-0.5, 0.8)} for NDWI) or robust 2\%-98\% quantiles for other continuous layers.
+#' @param limits_y Numeric vector c(min, max). Explicit color scale limits for layer y (e.g., c(0, 0.8)). If NULL (default), automatically uses standardized bounds for normalized indices or robust 2\%-98\% quantiles for other continuous layers.
 #' @param max_pixels Integer. Maximum cell count for fast interactive rendering (default: 500000). Downsample with \code{terra::aggregate()} if exceeded.
 #' @return A leaflet / htmlwidget interactive slider widget.
 #' @examples
@@ -66,11 +66,13 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
       stop(sprintf("Layer '%s' does not contain valid data (all pixels are NA or extent mismatch).", label), call. = FALSE)
     }
 
+    uniq_raw <- unique(vals_raw_fin)
+    is_bin <- (length(uniq_raw) <= 2 && all(uniq_raw %in% c(0, 1))) || (length(uniq_raw) == 1 && uniq_raw == 1)
+
     # Efficient aggregation/downsampling if exceeding max_pixels
     total_cells <- terra::ncell(r)
     if (total_cells > max_px) {
       agg_fact <- ceiling(sqrt(total_cells / max_px))
-      is_bin <- length(unique(vals_raw_fin)) <= 2 && all(vals_raw_fin %in% c(0, 1))
       r_agg <- if (is_bin) {
         terra::aggregate(r, fact = agg_fact, fun = "max", na.rm = TRUE)
       } else {
@@ -81,17 +83,45 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
       r <- r_agg
     }
 
-    # Explicitly reproject to Web Mercator (EPSG:3857)
+    # Explicitly reproject to Web Mercator (EPSG:3857); preserve discrete binary masks with nearest neighbor
     if (!is.na(terra::crs(r)) && terra::crs(r) != "") {
       proj_str <- terra::crs(r, proj = TRUE)
       if (!is.na(proj_str) && !grepl("3857", proj_str)) {
-        r <- terra::project(r, "EPSG:3857", method = "bilinear")
+        r <- terra::project(r, "EPSG:3857", method = if (is_bin) "near" else "bilinear")
       }
     } else {
       warning(sprintf("Layer '%s' has no defined CRS; assuming EPSG:3857.", label), call. = FALSE)
     }
 
     r
+  }
+
+  # Helper for intelligent default limits matching d4h_plot()
+  .detect_swipe_limits <- function(r_obj, raw_input) {
+    nm <- tolower(names(r_obj[[1]])[1])
+    if (is.character(raw_input) && length(raw_input) == 1L) {
+      nm <- paste(nm, tolower(basename(raw_input)))
+    }
+    if (grepl("ndvi|savi|gndvi|ndre|vari|evi", nm)) {
+      return(c(-0.1, 0.9))
+    } else if (grepl("ndwi|mndwi|ndbi", nm)) {
+      return(c(-0.5, 0.8))
+    }
+    NULL
+  }
+
+  # Helper for clean equally-spaced legend breaks matching d4h_plot()
+  .calc_swipe_breaks <- function(lim, n = 5) {
+    if (is.null(lim) || length(lim) < 2) return(5)
+    b <- scales::breaks_extended(n = n)(lim)
+    b <- b[b >= lim[1] & b <= lim[2]]
+    if (length(b) < 2) b <- pretty(lim, n = n)
+    diffs <- round(diff(b), 6)
+    if (length(unique(diffs)) > 1) {
+      step <- min(diffs)
+      b <- seq(min(b), max(b), by = step)
+    }
+    if (length(b) >= 2) b else 5
   }
 
   # 3. Helper to resolve color palettes
@@ -163,8 +193,9 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
     rx_raster <- raster::raster(r_x)
   } else {
     pal_x <- .resolve_palette(col_x)
-    rng_x <- if (!is.null(limits_x)) {
-      limits_x
+    auto_lim_x <- if (is.null(limits_x)) .detect_swipe_limits(r_x, x) else limits_x
+    rng_x <- if (!is.null(auto_lim_x)) {
+      auto_lim_x
     } else if (length(vals_x_fin) > 100) {
       unname(stats::quantile(vals_x_fin, probs = c(0.02, 0.98), na.rm = TRUE))
     } else {
@@ -175,6 +206,7 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
     r_x_clamped <- terra::clamp(r_x, lower = rng_x[1], upper = rng_x[2])
     rx_raster <- raster::raster(r_x_clamped)
     pal_fn_x <- leaflet::colorNumeric(palette = pal_x, domain = c(rng_x[1] - 1e-4, rng_x[2] + 1e-4), na.color = "transparent")
+    pal_rev_x <- leaflet::colorNumeric(palette = pal_x, domain = rng_x, reverse = TRUE, na.color = "transparent")
     legend_type_x <- "numeric"
   }
 
@@ -194,8 +226,9 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
     ry_raster <- raster::raster(r_y)
   } else {
     pal_y <- .resolve_palette(col_y)
-    rng_y <- if (!is.null(limits_y)) {
-      limits_y
+    auto_lim_y <- if (is.null(limits_y)) .detect_swipe_limits(r_y, y) else limits_y
+    rng_y <- if (!is.null(auto_lim_y)) {
+      auto_lim_y
     } else if (length(vals_y_fin) > 100) {
       unname(stats::quantile(vals_y_fin, probs = c(0.02, 0.98), na.rm = TRUE))
     } else {
@@ -206,6 +239,7 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
     r_y_clamped <- terra::clamp(r_y, lower = rng_y[1], upper = rng_y[2])
     ry_raster <- raster::raster(r_y_clamped)
     pal_fn_y <- leaflet::colorNumeric(palette = pal_y, domain = c(rng_y[1] - 1e-4, rng_y[2] + 1e-4), na.color = "transparent")
+    pal_rev_y <- leaflet::colorNumeric(palette = pal_y, domain = rng_y, reverse = TRUE, na.color = "transparent")
     legend_type_y <- "numeric"
   }
 
@@ -225,7 +259,7 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
       leaflet::addProviderTiles(basemap, group = basemap)
   }
 
-  # Agregar imagenes raster en sus respectivos panes
+  # Agregar imagenes raster en sus respectivos panes (ya reproyectadas a EPSG:3857)
   widget <- widget |>
     leaflet::addRasterImage(
       rx_raster,
@@ -233,6 +267,8 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
       layerId = "left_img",
       group = "swipe_left",
       opacity = 0.9,
+      project = FALSE,
+      method = if (is_bin_x) "ngb" else "bilinear",
       options = leaflet::gridOptions(pane = "leftPane")
     ) |>
     leaflet::addRasterImage(
@@ -241,6 +277,8 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
       layerId = "right_img",
       group = "swipe_right",
       opacity = 0.9,
+      project = FALSE,
+      method = if (is_bin_y) "ngb" else "bilinear",
       options = leaflet::gridOptions(pane = "rightPane")
     ) |>
     leaflet.extras2::addSidebyside(
@@ -274,7 +312,16 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
     lbl1 <- if (grepl("bare|suelo", name_x, ignore.case = TRUE)) "Suelo desnudo (1)" else "Presencia (1)"
     widget <- widget |> leaflet::addLegend(colors = c(col0, col_x_hex), labels = c(lbl0, lbl1), title = name_x, opacity = 1, position = "bottomleft")
   } else {
-    widget <- widget |> leaflet::addLegend(pal = pal_fn_x, values = rng_x, title = name_x, position = "bottomleft")
+    widget <- widget |> leaflet::addLegend(
+      pal       = pal_rev_x,
+      values    = rng_x,
+      bins      = .calc_swipe_breaks(rng_x, n = 5),
+      labFormat = leaflet::labelFormat(transform = function(val) sort(val, decreasing = TRUE)),
+      na.label  = NULL,
+      title     = name_x,
+      opacity   = 1,
+      position  = "bottomleft"
+    )
   }
 
   # Leyenda capa Y (Derecha)
@@ -286,7 +333,16 @@ d4h_mapview_swipe <- function(x, y, grid = NULL, basemap = TRUE, col_x = "viridi
     lbl1_y <- if (grepl("bare|suelo", name_y, ignore.case = TRUE)) "Suelo desnudo (1)" else "Presencia (1)"
     widget <- widget |> leaflet::addLegend(colors = c(col0_y, col_y_hex), labels = c(lbl0_y, lbl1_y), title = name_y, opacity = 1, position = "bottomright")
   } else {
-    widget <- widget |> leaflet::addLegend(pal = pal_fn_y, values = rng_y, title = name_y, position = "bottomright")
+    widget <- widget |> leaflet::addLegend(
+      pal       = pal_rev_y,
+      values    = rng_y,
+      bins      = .calc_swipe_breaks(rng_y, n = 5),
+      labFormat = leaflet::labelFormat(transform = function(val) sort(val, decreasing = TRUE)),
+      na.label  = NULL,
+      title     = name_y,
+      opacity   = 1,
+      position  = "bottomright"
+    )
   }
 
   # 6. Superposicion opcional de grilla (SpatVector o sf)

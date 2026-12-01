@@ -3929,16 +3929,17 @@ window.onload = function() {
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>r_soil <span class="ot">&lt;-</span> <span class="fu">d4h_bare_soil</span>(<span class="at">ndvi_raster =</span> r_ndvi, <span class="at">threshold =</span> <span class="fl">0.15</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Nota: Por defecto aplica limits_x = c(-0.1, 0.9) para NDVI (opcional modificarlo vía limits_x/limits_y)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <hr>
@@ -4819,28 +4820,29 @@ window.onload = function() {
 <span id="cb9-430"><a href="#cb9-430" aria-hidden="true" tabindex="-1"></a>r_soil <span class="ot">&lt;-</span> <span class="fu">d4h_bare_soil</span>(<span class="at">ndvi_raster =</span> r_ndvi, <span class="at">threshold =</span> <span class="fl">0.15</span>)</span>
 <span id="cb9-431"><a href="#cb9-431" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-432"><a href="#cb9-432" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)</span></span>
-<span id="cb9-433"><a href="#cb9-433" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
-<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
-<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
-<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
-<span id="cb9-437"><a href="#cb9-437" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
-<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
-<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
-<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span>
-<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-444"><a href="#cb9-444" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-445"><a href="#cb9-445" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb9-446"><a href="#cb9-446" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-447"><a href="#cb9-447" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Resumen de Salidas Generadas</span></span>
-<span id="cb9-448"><a href="#cb9-448" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-449"><a href="#cb9-449" aria-hidden="true" tabindex="-1"></a>Al completar la ejecución de este documento Quarto, encontrará en su carpeta <span class="in">`salidas/`</span>:</span>
-<span id="cb9-450"><a href="#cb9-450" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso01_Metricas.xlsx`</span>: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.</span>
-<span id="cb9-451"><a href="#cb9-451" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso02_Grids.xlsx`</span>: Estadísticas zonales detalladas por hexágono de 50 metros.</span>
-<span id="cb9-452"><a href="#cb9-452" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Agua_Edificaciones.xlsx`</span>: Cruce de conteo de casas, cuerpos de agua y priorización.</span>
-<span id="cb9-453"><a href="#cb9-453" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Composicion.xlsx`</span>: Desglose porcentual exacto por tipo de cobertura por cuadrícula.</span>
-<span id="cb9-454"><a href="#cb9-454" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`</span>: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.</span>
+<span id="cb9-433"><a href="#cb9-433" aria-hidden="true" tabindex="-1"></a><span class="co"># Nota: Por defecto aplica limits_x = c(-0.1, 0.9) para NDVI (opcional modificarlo vía limits_x/limits_y)</span></span>
+<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a>swipe_viewer <span class="ot">&lt;-</span> <span class="fu">d4h_mapview_swipe</span>(</span>
+<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a>  <span class="at">x       =</span> r_ndvi,</span>
+<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a>  <span class="at">y       =</span> r_soil,</span>
+<span id="cb9-437"><a href="#cb9-437" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_x   =</span> <span class="st">&quot;viridis&quot;</span>,</span>
+<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_y   =</span> <span class="fu">c</span>(<span class="st">&quot;#f5f5f5&quot;</span>, <span class="st">&quot;#8d5b4c&quot;</span>),</span>
+<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a>  <span class="at">basemap =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a><span class="co"># Renderizar en el visor web o HTML</span></span>
+<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a>swipe_viewer</span>
+<span id="cb9-444"><a href="#cb9-444" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-445"><a href="#cb9-445" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-446"><a href="#cb9-446" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-447"><a href="#cb9-447" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-448"><a href="#cb9-448" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Resumen de Salidas Generadas</span></span>
+<span id="cb9-449"><a href="#cb9-449" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-450"><a href="#cb9-450" aria-hidden="true" tabindex="-1"></a>Al completar la ejecución de este documento Quarto, encontrará en su carpeta <span class="in">`salidas/`</span>:</span>
+<span id="cb9-451"><a href="#cb9-451" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso01_Metricas.xlsx`</span>: Momentos estadísticos globales y anomalías Tukey de NDVI y NDWI.</span>
+<span id="cb9-452"><a href="#cb9-452" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso02_Grids.xlsx`</span>: Estadísticas zonales detalladas por hexágono de 50 metros.</span>
+<span id="cb9-453"><a href="#cb9-453" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Agua_Edificaciones.xlsx`</span>: Cruce de conteo de casas, cuerpos de agua y priorización.</span>
+<span id="cb9-454"><a href="#cb9-454" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso03_Composicion.xlsx`</span>: Desglose porcentual exacto por tipo de cobertura por cuadrícula.</span>
+<span id="cb9-455"><a href="#cb9-455" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Executive_Summary_Caso04_Viviendas_Proximidad.xlsx`</span>: Diagnóstico peri-domiciliario, distancias mínimas y puntajes de exposición por vivienda.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

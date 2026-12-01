@@ -29,9 +29,9 @@ d4h_mapview_swipe(
 
 \item{col_y}{Character or color vector. Color palette for layer y (default: "magma"). Options include "viridis", "magma", "terrain", or custom color vectors.}
 
-\item{limits_x}{Numeric vector c(min, max). Explicit color scale limits for layer x. If NULL (default), robust 2\%-98\% quantiles are used for continuous layers.}
+\item{limits_x}{Numeric vector c(min, max). Explicit color scale limits for layer x. If NULL (default), automatically uses standardized bounds for normalized indices (e.g. \code{c(-0.1, 0.9)} for NDVI/SAVI/NDRE, \code{c(-0.5, 0.8)} for NDWI) or robust 2\%-98\% quantiles for other continuous layers.}
 
-\item{limits_y}{Numeric vector c(min, max). Explicit color scale limits for layer y (e.g., c(0, 0.8)). If NULL (default), robust 2\%-98\% quantiles are used for continuous layers.}
+\item{limits_y}{Numeric vector c(min, max). Explicit color scale limits for layer y (e.g., c(0, 0.8)). If NULL (default), automatically uses standardized bounds for normalized indices or robust 2\%-98\% quantiles for other continuous layers.}
 
 \item{max_pixels}{Integer. Maximum cell count for fast interactive rendering (default: 500000). Downsample with \code{terra::aggregate()} if exceeded.}
 }

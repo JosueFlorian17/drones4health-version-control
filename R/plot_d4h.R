@@ -246,7 +246,20 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
       rx_prep <- .prep_interactive_raster(r_x, max_pixels)
       ry_prep <- .prep_interactive_raster(r_y, max_pixels)
 
-      # 3. Construir paletas de color Leaflet
+      # 3. Construir paletas de color Leaflet (alineadas con d4h_plot estatico)
+      .calc_swipe_breaks <- function(lim, n = 5) {
+        if (is.null(lim) || length(lim) < 2) return(5)
+        b <- scales::breaks_extended(n = n)(lim)
+        b <- b[b >= lim[1] & b <= lim[2]]
+        if (length(b) < 2) b <- pretty(lim, n = n)
+        diffs <- round(diff(b), 6)
+        if (length(unique(diffs)) > 1) {
+          step <- min(diffs)
+          b <- seq(min(b), max(b), by = step)
+        }
+        if (length(b) >= 2) b else 5
+      }
+
       .build_pal <- function(pal_name, r_layer, custom_lims) {
         vals <- raster::values(r_layer)
         vals_fin <- vals[!is.na(vals) & is.finite(vals)]
@@ -268,13 +281,18 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
         }
 
         list(
-          fn  = leaflet::colorNumeric(palette = leaflet_pal, domain = rng, na.color = "transparent"),
-          rng = rng
+          fn     = leaflet::colorNumeric(palette = leaflet_pal, domain = c(rng[1] - 1e-4, rng[2] + 1e-4), na.color = "transparent"),
+          fn_rev = leaflet::colorNumeric(palette = leaflet_pal, domain = rng, reverse = TRUE, na.color = "transparent"),
+          rng    = rng,
+          bins   = .calc_swipe_breaks(rng, n = 5)
         )
       }
 
       pal_x_info <- .build_pal(palette, rx_prep, limits)
       pal_y_info <- .build_pal(palette_y, ry_prep, limits_y)
+
+      rx_prep <- raster::clamp(rx_prep, lower = pal_x_info$rng[1], upper = pal_x_info$rng[2])
+      ry_prep <- raster::clamp(ry_prep, lower = pal_y_info$rng[1], upper = pal_y_info$rng[2])
 
       # 4. Crear mapa interactivo con control sidebyside y panes separados
       m <- leaflet::leaflet() |>
@@ -288,6 +306,7 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
           colors = pal_x_info$fn,
           layerId = "left_layer",
           group = name_x,
+          project = FALSE,
           options = leaflet::gridOptions(pane = "leftPane")
         ) |>
         leaflet::addRasterImage(
@@ -295,6 +314,7 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
           colors = pal_y_info$fn,
           layerId = "right_layer",
           group = name_y,
+          project = FALSE,
           options = leaflet::gridOptions(pane = "rightPane")
         ) |>
         leaflet.extras2::addSidebyside(
@@ -303,16 +323,24 @@ d4h_plot <- function(x = NULL, y = NULL, interactive = FALSE, grid = NULL, house
           rightId = "right_layer"
         ) |>
         leaflet::addLegend(
-          pal = pal_x_info$fn,
-          values = pal_x_info$rng,
-          title = paste0(name_x, " (Left)"),
-          position = "bottomleft"
+          pal       = pal_x_info$fn_rev,
+          values    = pal_x_info$rng,
+          bins      = pal_x_info$bins,
+          labFormat = leaflet::labelFormat(transform = function(val) sort(val, decreasing = TRUE)),
+          na.label  = NULL,
+          title     = paste0(name_x, " (Left)"),
+          opacity   = 1,
+          position  = "bottomleft"
         ) |>
         leaflet::addLegend(
-          pal = pal_y_info$fn,
-          values = pal_y_info$rng,
-          title = paste0(name_y, " (Right)"),
-          position = "bottomright"
+          pal       = pal_y_info$fn_rev,
+          values    = pal_y_info$rng,
+          bins      = pal_y_info$bins,
+          labFormat = leaflet::labelFormat(transform = function(val) sort(val, decreasing = TRUE)),
+          na.label  = NULL,
+          title     = paste0(name_y, " (Right)"),
+          opacity   = 1,
+          position  = "bottomright"
         )
 
       # JS Hook para reconectar y sincronizar el swipe en el cliente

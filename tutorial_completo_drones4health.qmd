@@ -414,6 +414,7 @@ print(houses_exec_summary)
 r_soil <- d4h_bare_soil(ndvi_raster = r_ndvi, threshold = 0.15)
 
 # 2. Deslizador comparativo interactivo (Izquierda: NDVI, Derecha: Suelo Desnudo)
+# Nota: Por defecto aplica limits_x = c(-0.1, 0.9) para NDVI (opcional modificarlo vía limits_x/limits_y)
 swipe_viewer <- d4h_mapview_swipe(
   x       = r_ndvi,
   y       = r_soil,
