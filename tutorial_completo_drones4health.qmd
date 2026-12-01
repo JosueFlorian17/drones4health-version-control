@@ -242,13 +242,14 @@ m_grid
 #| label: caso-3-segmentacion
 
 # 1. Segmentar cuerpos de agua superficiales (con filtro óptico anti-reflejos)
+# min_area_m2 = 50.0 filtra sombras diminutas o micro-pixeles ruidosos
 water_sf <- d4h_segment_water(
   raster_in            = r_ndwi,
   rgb_raster           = path_rgb,
   threshold            = 0.0,
   is_ndwi              = TRUE,
   max_water_brightness = 95.0,
-  min_area_m2          = 2.0,
+  min_area_m2          = 50.0,
   max_area_m2          = 50000.0,
   method               = "spectral"
 )
@@ -381,11 +382,12 @@ r_dist_water <- d4h_raster_distance(
   raster_ref = r_ndwi
 )
 
-d4h_plot(
+p_dist_water <- d4h_plot(
   raster_in = r_dist_water,
   title     = "Distancia Continua a Cuerpos de Agua (metros)",
   palette   = "magma"
 )
+print(p_dist_water)
 
 # 7. Resumen ejecutivo integrado con proximidad de viviendas exportado a Excel
 houses_exec_summary <- d4h_executive_summary(
